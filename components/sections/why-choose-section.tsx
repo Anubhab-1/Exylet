@@ -1,14 +1,27 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useRef } from "react";
+import { motion, useScroll, useSpring } from "framer-motion";
 import { whyChooseData } from "@/lib/data/why-choose";
 
 /**
- * Warm Ivory (#FAF7F1) Why Choose EXYLET section with a 2x2 architectural blueprint matrix.
+ * Warm Ivory (#FAF7F1) Why Choose EXYLET section with scroll-linked progress rail
+ * and animated blueprint crosshairs.
  */
 export function WhyChooseSection() {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start center", "end center"],
+  });
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 28,
+  });
+
   return (
     <section
+      ref={sectionRef}
       id="why-exylet"
       aria-labelledby="why-exylet-heading"
       className="relative overflow-x-clip border-t-[1.5px] border-charcoal bg-ivory py-20 text-charcoal sm:py-24 lg:py-28"
@@ -60,14 +73,22 @@ export function WhyChooseSection() {
               </span>
             </motion.h2>
 
-            {/* 3-bar EXYLET geometric slat motif echoing Logo.jpeg */}
+            {/* 3-bar EXYLET geometric slat motif + Scroll Progress Rail */}
             <div
               aria-hidden="true"
-              className="mt-8 hidden flex-col gap-1.5 lg:flex"
+              className="mt-8 hidden items-center gap-5 lg:flex"
             >
-              <span className="h-1.5 w-12 bg-exylet-orange" />
-              <span className="h-1.5 w-8 bg-charcoal" />
-              <span className="h-1.5 w-12 bg-brick-red" />
+              <div className="flex flex-col gap-1.5">
+                <span className="h-1.5 w-12 bg-exylet-orange" />
+                <span className="h-1.5 w-8 bg-charcoal" />
+                <span className="h-1.5 w-12 bg-brick-red" />
+              </div>
+              <div className="relative h-[2px] w-32 overflow-hidden bg-charcoal/15">
+                <motion.div
+                  style={{ scaleX: smoothProgress }}
+                  className="h-full w-full origin-left bg-brick-red"
+                />
+              </div>
             </div>
           </div>
 
@@ -85,8 +106,26 @@ export function WhyChooseSection() {
                     delay: 0.05 + index * 0.06,
                     ease: [0.22, 1, 0.36, 1],
                   }}
-                  className="group relative border-r-[1.5px] border-b-[1.5px] border-charcoal bg-ivory p-7 transition-colors duration-200 sm:p-8 md:hover:bg-beige/75"
+                  className="group relative border-r-[1.5px] border-b-[1.5px] border-charcoal bg-ivory p-7 transition-colors duration-200 sm:p-8 md:hover:bg-beige/80"
                 >
+                  {/* Animated Corner Crosshairs on Hover */}
+                  <svg
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-2.5 right-2.5 h-3 w-3 scale-90 text-brick-red opacity-0 transition-all duration-200 md:group-hover:scale-100 md:group-hover:opacity-100"
+                    viewBox="0 0 12 12"
+                    fill="none"
+                  >
+                    <path d="M4 1H11V8" stroke="currentColor" strokeWidth="1.5" />
+                  </svg>
+                  <svg
+                    aria-hidden="true"
+                    className="pointer-events-none absolute bottom-2.5 left-2.5 h-3 w-3 scale-90 text-brick-red opacity-0 transition-all duration-200 md:group-hover:scale-100 md:group-hover:opacity-100"
+                    viewBox="0 0 12 12"
+                    fill="none"
+                  >
+                    <path d="M1 4V11H8" stroke="currentColor" strokeWidth="1.5" />
+                  </svg>
+
                   {/* Left Brick Red accent bar on hover */}
                   <span
                     aria-hidden="true"
@@ -99,7 +138,7 @@ export function WhyChooseSection() {
                     </span>
                     <span
                       aria-hidden="true"
-                      className="exylet-shear inline-block h-2.5 w-2 bg-brick-red opacity-40 transition-opacity duration-200 md:group-hover:opacity-100"
+                      className="exylet-shear inline-block h-2.5 w-2 bg-brick-red opacity-40 transition-all duration-200 md:group-hover:scale-110 md:group-hover:opacity-100"
                     />
                   </div>
 
