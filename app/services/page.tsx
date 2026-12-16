@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { PageBanner } from "@/components/layout/page-banner";
-import { CommitmentSection } from "@/components/sections/commitment-section";
+import { PageHeader } from "@/components/layout/page-header";
 import { ContactSection } from "@/components/sections/contact-section";
 import { ProcessSection } from "@/components/sections/process-section";
 import { ServicesSection } from "@/components/sections/services-section";
+import { WhyChooseSection } from "@/components/sections/why-choose-section";
 import { brandConfig } from "@/lib/config/brand";
 
 export const metadata: Metadata = {
@@ -23,15 +23,16 @@ export const metadata: Metadata = {
 export default function ServicesPage() {
   return (
     <main className="flex-1">
-      <PageBanner
-        breadcrumbLabel="Services"
-        eyebrow="CAPABILITIES & PROCESS"
-        title="Services & Craft."
+      <PageHeader
+        breadcrumb="Services"
+        eyebrow="SERVICES & CAPABILITIES"
+        title="Websites designed to earn trust and grow with you."
         description="From focused landing pages to complete digital storefronts, explore how we design, build, and support websites for growing businesses."
+        tag="CAPABILITIES // 06"
       />
       <ServicesSection />
+      <WhyChooseSection />
       <ProcessSection />
-      <CommitmentSection />
       <ContactSection />
     </main>
   );

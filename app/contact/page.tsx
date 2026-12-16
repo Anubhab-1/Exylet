@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { PageBanner } from "@/components/layout/page-banner";
+import { PageHeader } from "@/components/layout/page-header";
 import { ContactSection } from "@/components/sections/contact-section";
+import { ProcessSection } from "@/components/sections/process-section";
 import { brandConfig } from "@/lib/config/brand";
 
 export const metadata: Metadata = {
@@ -20,13 +21,16 @@ export const metadata: Metadata = {
 export default function ContactPage() {
   return (
     <main className="flex-1">
-      <PageBanner
-        breadcrumbLabel="Contact"
+      <PageHeader
+        compact
+        breadcrumb="Contact"
         eyebrow="START A PROJECT"
-        title="Let's Talk."
+        title="Tell us what you're building."
         description="Share a few details about your business, goals, and timeline to start a conversation."
+        tag="INQUIRY // DIRECT"
       />
       <ContactSection />
+      <ProcessSection />
     </main>
   );
 }

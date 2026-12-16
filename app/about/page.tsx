@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PageBanner } from "@/components/layout/page-banner";
+import { PageHeader } from "@/components/layout/page-header";
 import { AboutSection } from "@/components/sections/about-section";
 import { CommitmentSection } from "@/components/sections/commitment-section";
 import { ContactSection } from "@/components/sections/contact-section";
@@ -23,15 +23,16 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <main className="flex-1">
-      <PageBanner
-        breadcrumbLabel="About"
-        eyebrow="STUDIO MANIFESTO"
-        title="About EXYLET."
+      <PageHeader
+        breadcrumb="About"
+        eyebrow="ABOUT EXYLET"
+        title="Thoughtful web design, built around real businesses."
         description="An independent web design and development studio helping businesses build a stronger, more intentional presence online."
+        tag="STUDIO // 01"
       />
       <AboutSection />
-      <WhyChooseSection />
       <CommitmentSection />
+      <WhyChooseSection />
       <ContactSection />
     </main>
   );
