@@ -9,7 +9,7 @@ export interface ContactData {
   readonly supportingText: string;
   readonly submitLabel: string;
   readonly categories: readonly ContactCategoryOption[];
-  readonly submissionNotice: {
+  readonly successNotice: {
     readonly title: string;
     readonly message: string;
   };
@@ -29,9 +29,9 @@ export const contactData: ContactData = {
     { value: "seo-maintenance", label: "SEO & Maintenance" },
     { value: "other", label: "Other / Not Sure Yet" },
   ],
-  submissionNotice: {
-    title: "Inquiry validated (Preview Mode)",
+  successNotice: {
+    title: "Inquiry received",
     message:
-      "Your inquiry passed validation. Email delivery is not connected yet — configure an API endpoint or form handler in the submission configuration before launch.",
+      "Thank you for sharing your project brief. We'll review the details and reply to your email within 1–2 business days to schedule an intro conversation.",
   },
 } as const;

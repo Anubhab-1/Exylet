@@ -71,7 +71,7 @@ export function CafeVisit() {
           <FadeIn inView delay={0.28} yOffset={10}>
             <div className="mt-8">
               <a
-                href="#cafe-menu"
+                href="#cafe-visit-map"
                 className="inline-flex items-center rounded-full bg-[#302820] px-6 py-3.5 text-sm font-medium text-[#F5F0E7] transition-colors hover:bg-[#795C45] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#795C45]"
               >
                 {visit.ctaLabel}
@@ -81,7 +81,7 @@ export function CafeVisit() {
         </div>
 
         {/* Illustrative Map-Style Visual Placeholder */}
-        <div className="lg:col-span-6">
+        <div id="cafe-visit-map" className="lg:col-span-6">
           <FadeIn inView delay={0.14} yOffset={14}>
             <div
               role="img"

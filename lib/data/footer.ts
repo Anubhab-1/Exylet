@@ -5,11 +5,6 @@ export interface FooterData {
   readonly companyLinks: readonly NavItem[];
   readonly serviceLinks: readonly NavItem[];
   readonly demoLinks: readonly NavItem[];
-  readonly contactPlaceholders: readonly {
-    readonly label: string;
-    readonly value: string;
-  }[];
-  readonly socialPlaceholders: readonly string[];
   readonly backToTopLabel: string;
   readonly copyrightNotice: string;
 }
@@ -34,11 +29,6 @@ export const footerData: FooterData = {
     label: demo.title,
     href: demo.href,
   })),
-  contactPlaceholders: [
-    { label: "Email", value: "Email to be configured" },
-    { label: "Location", value: "Studio location pending" },
-  ],
-  socialPlaceholders: ["LinkedIn (pending)", "Instagram (pending)", "GitHub (pending)"],
   backToTopLabel: "Back to top",
   copyrightNotice: `© ${new Date().getFullYear()} ${brandConfig.legalName}. All rights reserved.`,
 } as const;

@@ -15,7 +15,7 @@ export function BookstoreVisit() {
       className="border-t border-[#292720]/10 bg-[#FFFCF5] py-20 sm:py-24"
     >
       <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:gap-14">
-        <div className="lg:col-span-6">
+        <div id="bookshop-visit-map" className="lg:col-span-6">
           <FadeIn inView delay={0.05} yOffset={10}>
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#C66A43]">
               {visit.eyebrow}
@@ -69,7 +69,7 @@ export function BookstoreVisit() {
 
           <div className="mt-8">
             <a
-              href="#bookshop-collection"
+              href="#bookshop-visit-map"
               className="inline-flex items-center rounded-full bg-[#263B32] px-6 py-3.5 text-sm font-medium text-[#F5F0E6] transition-colors hover:bg-[#C66A43] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C66A43]"
             >
               {visit.ctaLabel}
@@ -77,7 +77,7 @@ export function BookstoreVisit() {
           </div>
         </div>
 
-        <div className="lg:col-span-6">
+        <div id="bookshop-visit-map" className="lg:col-span-6">
           <FadeIn inView delay={0.14} yOffset={14}>
             <div
               role="img"

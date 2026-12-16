@@ -1,40 +1,43 @@
-export interface ProjectInquiryPayload {
-  readonly fullName: string;
-  readonly email: string;
-  readonly businessName: string;
-  readonly category: string;
-  readonly description: string;
-}
+import type {
+  InquiryFieldErrors,
+  ProjectInquiryPayload,
+} from "@/lib/validation/inquiry";
+
+export type { ProjectInquiryPayload };
 
 export type InquiryResult =
-  | { readonly status: "preview" }
   | { readonly status: "sent" }
-  | { readonly status: "error"; readonly message: string };
+  | {
+      readonly status: "error";
+      readonly message: string;
+      readonly fieldErrors?: InquiryFieldErrors;
+    };
 
 /**
- * Configurable inquiry submission handler.
- * Set NEXT_PUBLIC_INQUIRY_ENDPOINT to connect a live form backend or API route.
+ * Submits a project inquiry to the internal /api/inquiry Route Handler.
  */
 export async function submitProjectInquiry(
   payload: ProjectInquiryPayload
 ): Promise<InquiryResult> {
-  const endpoint = process.env.NEXT_PUBLIC_INQUIRY_ENDPOINT;
-
-  if (!endpoint) {
-    return { status: "preview" };
-  }
-
   try {
-    const response = await fetch(endpoint, {
+    const response = await fetch("/api/inquiry", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
 
+    const data = (await response.json().catch(() => null)) as {
+      error?: string;
+      fieldErrors?: InquiryFieldErrors;
+    } | null;
+
     if (!response.ok) {
       return {
         status: "error",
-        message: "Unable to submit inquiry right now. Please try again shortly.",
+        message:
+          data?.error ??
+          "Unable to submit inquiry right now. Please try again shortly.",
+        fieldErrors: data?.fieldErrors,
       };
     }
 

@@ -9,6 +9,11 @@ export interface DemoRoute {
   readonly href: string;
 }
 
+export interface SocialLink {
+  readonly label: string;
+  readonly href: string;
+}
+
 export interface BrandConfig {
   readonly name: string;
   readonly legalName: string;
@@ -28,17 +33,68 @@ export interface BrandConfig {
     readonly white: string;
   };
   readonly contact: {
-    readonly email: string;
-    readonly location: string;
+    readonly email: string | null;
+    readonly whatsapp: string | null;
+    readonly whatsappHref: string | null;
+    readonly location: string | null;
   };
+  readonly socials: readonly SocialLink[];
   readonly navigation: readonly NavItem[];
   readonly primaryCta: NavItem;
   readonly demoRoutes: readonly DemoRoute[];
 }
 
+function resolveSiteUrl(): string {
+  const configuredUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (configuredUrl) {
+    return configuredUrl.replace(/\/+$/, "");
+  }
+
+  if (process.env.NODE_ENV === "production") {
+    throw new Error(
+      "Missing required environment variable NEXT_PUBLIC_SITE_URL in production. Set NEXT_PUBLIC_SITE_URL to your canonical site URL (for example, https://exylet.com)."
+    );
+  }
+
+  return "http://localhost:3000";
+}
+
+function normalizeOptionalEnv(value: string | undefined): string | null {
+  const trimmed = value?.trim();
+  return trimmed ? trimmed : null;
+}
+
+function formatWhatsAppHref(rawNumber: string | null): string | null {
+  if (!rawNumber) return null;
+  const digits = rawNumber.replace(/\D/g, "");
+  return digits ? `https://wa.me/${digits}` : null;
+}
+
+const contactEmail = normalizeOptionalEnv(
+  process.env.NEXT_PUBLIC_CONTACT_EMAIL
+);
+const contactWhatsapp = normalizeOptionalEnv(process.env.NEXT_PUBLIC_WHATSAPP);
+const contactLocation = normalizeOptionalEnv(process.env.NEXT_PUBLIC_LOCATION);
+
+const socialEntries: readonly {
+  readonly label: string;
+  readonly rawHref: string | undefined;
+}[] = [
+  { label: "LinkedIn", rawHref: process.env.NEXT_PUBLIC_SOCIAL_LINKEDIN },
+  { label: "Instagram", rawHref: process.env.NEXT_PUBLIC_SOCIAL_INSTAGRAM },
+  { label: "GitHub", rawHref: process.env.NEXT_PUBLIC_SOCIAL_GITHUB },
+];
+
+const socials: readonly SocialLink[] = socialEntries
+  .map((entry) => ({
+    label: entry.label,
+    href: normalizeOptionalEnv(entry.rawHref),
+  }))
+  .filter((entry): entry is SocialLink => entry.href !== null);
+
 /**
  * Central brand configuration for EXYLET.
- * Update placeholder fields here as confirmed studio details become available.
+ * Public contact details, canonical URL, and social links are driven by environment variables.
  */
 export const brandConfig: BrandConfig = {
   name: "EXYLET",
@@ -46,7 +102,7 @@ export const brandConfig: BrandConfig = {
   tagline: "Website Development Studio",
   description:
     "EXYLET is an independent web design and development studio crafting thoughtful websites that help businesses make a stronger first impression.",
-  siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "https://exylet.example",
+  siteUrl: resolveSiteUrl(),
   logo: {
     src: "/logo/logo.jpeg",
     alt: "EXYLET studio logo",
@@ -60,9 +116,12 @@ export const brandConfig: BrandConfig = {
     white: "#FFFFFF",
   },
   contact: {
-    email: "hello@exylet.example",
-    location: "Studio location pending",
+    email: contactEmail,
+    whatsapp: contactWhatsapp,
+    whatsappHref: formatWhatsAppHref(contactWhatsapp),
+    location: contactLocation,
   },
+  socials,
   navigation: [
     { label: "Home", href: "/" },
     { label: "About", href: "/about" },

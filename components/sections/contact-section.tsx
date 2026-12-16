@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { motion } from "framer-motion";
-import { ArrowUpRight, CheckCircle2, Info } from "lucide-react";
+import { ArrowUpRight, CheckCircle2, Mail, MessageCircle } from "lucide-react";
 import { brandConfig } from "@/lib/config/brand";
 import { contactData } from "@/lib/data/contact";
 import { cn } from "@/lib/utils/cn";
@@ -11,8 +11,13 @@ import {
   type InquiryResult,
   type ProjectInquiryPayload,
 } from "@/lib/utils/inquiry";
+import {
+  validateInquiryPayload,
+  type InquiryField,
+  type InquiryFieldErrors,
+} from "@/lib/validation/inquiry";
 
-type FormErrors = Partial<Record<keyof ProjectInquiryPayload, string>>;
+type FormErrors = InquiryFieldErrors;
 
 const INITIAL_VALUES: ProjectInquiryPayload = {
   fullName: "",
@@ -20,37 +25,8 @@ const INITIAL_VALUES: ProjectInquiryPayload = {
   businessName: "",
   category: "",
   description: "",
+  website: "",
 };
-
-function validateInquiry(values: ProjectInquiryPayload): FormErrors {
-  const errors: FormErrors = {};
-
-  if (!values.fullName.trim()) {
-    errors.fullName = "Please enter your full name.";
-  }
-
-  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!values.email.trim()) {
-    errors.email = "Please enter your email address.";
-  } else if (!emailPattern.test(values.email.trim())) {
-    errors.email = "Please enter a valid email address.";
-  }
-
-  if (!values.businessName.trim()) {
-    errors.businessName = "Please enter your business or project name.";
-  }
-
-  if (!values.category) {
-    errors.category = "Please select a website category.";
-  }
-
-  if (values.description.trim().length < 15) {
-    errors.description =
-      "Please share a short summary (at least 15 characters).";
-  }
-
-  return errors;
-}
 
 /**
  * Deep Charcoal (#292723) Contact / Start a Project section with live brief completion meter.
@@ -70,9 +46,9 @@ export function ContactSection() {
   ].filter(Boolean).length;
   const completionPct = Math.round((completedCount / 5) * 100);
 
-  function updateField(field: keyof ProjectInquiryPayload, value: string) {
+  function updateField(field: InquiryField | "website", value: string) {
     setValues((prev) => ({ ...prev, [field]: value }));
-    if (errors[field]) {
+    if (field !== "website" && errors[field]) {
       setErrors((prev) => ({ ...prev, [field]: undefined }));
     }
     if (result) {
@@ -82,7 +58,7 @@ export function ContactSection() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const validationErrors = validateInquiry(values);
+    const validationErrors = validateInquiryPayload(values);
 
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
@@ -96,6 +72,9 @@ export function ContactSection() {
 
     if (submissionResult.status === "sent") {
       setValues(INITIAL_VALUES);
+      setErrors({});
+    } else if (submissionResult.fieldErrors) {
+      setErrors(submissionResult.fieldErrors);
     }
   }
 
@@ -179,7 +158,7 @@ export function ContactSection() {
               {contactData.supportingText}
             </motion.p>
 
-            {/* Configurable Contact Channels Ledger */}
+            {/* Env-Driven Contact Channels Ledger */}
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -191,31 +170,63 @@ export function ContactSection() {
               }}
               className="mt-10 divide-y divide-ivory/10 border-t-[1.5px] border-ivory/15"
             >
-              <div className="py-4">
-                <p className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-exylet-orange">
-                  01 {"//"} EMAIL
-                </p>
-                <p className="mt-1 text-sm font-medium text-ivory/90">
-                  {brandConfig.contact.email}{" "}
-                  <span className="text-xs text-ivory/45">(placeholder)</span>
-                </p>
-              </div>
-              <div className="py-4">
-                <p className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-exylet-orange">
-                  02 {"//"} LOCATION
-                </p>
-                <p className="mt-1 text-sm font-medium text-ivory/90">
-                  {brandConfig.contact.location}
-                </p>
-              </div>
-              <div className="py-4">
-                <p className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-exylet-orange">
-                  03 {"//"} AVAILABILITY
-                </p>
-                <p className="mt-1 text-sm font-medium text-ivory/90">
-                  Open for new projects
-                </p>
-              </div>
+              {(
+                [
+                  brandConfig.contact.email
+                    ? {
+                        label: "EMAIL",
+                        value: brandConfig.contact.email,
+                        href: `mailto:${brandConfig.contact.email}`,
+                        external: false,
+                      }
+                    : null,
+                  brandConfig.contact.whatsapp &&
+                  brandConfig.contact.whatsappHref
+                    ? {
+                        label: "WHATSAPP",
+                        value: brandConfig.contact.whatsapp,
+                        href: brandConfig.contact.whatsappHref,
+                        external: true,
+                      }
+                    : null,
+                  brandConfig.contact.location
+                    ? {
+                        label: "LOCATION",
+                        value: brandConfig.contact.location,
+                        href: null,
+                        external: false,
+                      }
+                    : null,
+                  {
+                    label: "AVAILABILITY",
+                    value: "Open for new projects",
+                    href: null,
+                    external: false,
+                  },
+                ] as const
+              )
+                .filter((item): item is NonNullable<typeof item> => item !== null)
+                .map((item, idx) => (
+                  <div key={item.label} className="py-4">
+                    <p className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-exylet-orange">
+                      0{idx + 1} {"//"} {item.label}
+                    </p>
+                    {item.href ? (
+                      <a
+                        href={item.href}
+                        target={item.external ? "_blank" : undefined}
+                        rel={item.external ? "noopener noreferrer" : undefined}
+                        className="mt-1 inline-block text-sm font-medium text-ivory/90 transition-colors hover:text-exylet-orange focus-visible:text-exylet-orange"
+                      >
+                        {item.value}
+                      </a>
+                    ) : (
+                      <p className="mt-1 text-sm font-medium text-ivory/90">
+                        {item.value}
+                      </p>
+                    )}
+                  </div>
+                ))}
             </motion.div>
           </div>
 
@@ -418,25 +429,19 @@ export function ContactSection() {
                   ) : null}
                 </div>
 
-                {result?.status === "preview" ? (
-                  <div
-                    role="status"
-                    className="mt-5 flex items-start gap-3 rounded-lg border-[1.5px] border-exylet-orange/50 bg-exylet-orange/10 p-4 text-sm text-ivory"
-                  >
-                    <Info
-                      className="mt-0.5 h-4 w-4 shrink-0 text-exylet-orange"
-                      aria-hidden="true"
-                    />
-                    <div>
-                      <p className="font-semibold text-exylet-orange">
-                        {contactData.submissionNotice.title}
-                      </p>
-                      <p className="mt-1 text-xs leading-relaxed text-ivory/80">
-                        {contactData.submissionNotice.message}
-                      </p>
-                    </div>
-                  </div>
-                ) : null}
+                {/* Hidden honeypot field for basic spam protection */}
+                <div className="hidden" aria-hidden="true">
+                  <label htmlFor="contact-website">Website</label>
+                  <input
+                    id="contact-website"
+                    name="website"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={values.website ?? ""}
+                    onChange={(e) => updateField("website", e.target.value)}
+                  />
+                </div>
 
                 {result?.status === "sent" ? (
                   <div
@@ -447,7 +452,14 @@ export function ContactSection() {
                       className="mt-0.5 h-4 w-4 shrink-0 text-exylet-orange"
                       aria-hidden="true"
                     />
-                    <p>Thank you. Your inquiry has been received.</p>
+                    <div>
+                      <p className="font-semibold text-exylet-orange">
+                        {contactData.successNotice.title}
+                      </p>
+                      <p className="mt-1 text-xs leading-relaxed text-ivory/85">
+                        {contactData.successNotice.message}
+                      </p>
+                    </div>
                   </div>
                 ) : null}
 
@@ -460,7 +472,7 @@ export function ContactSection() {
                   </div>
                 ) : null}
 
-                <div className="mt-6">
+                <div className="mt-6 flex flex-wrap items-center gap-3">
                   <button
                     type="submit"
                     disabled={isSubmitting}
@@ -474,6 +486,28 @@ export function ContactSection() {
                       aria-hidden="true"
                     />
                   </button>
+
+                  {brandConfig.contact.whatsappHref ? (
+                    <a
+                      href={brandConfig.contact.whatsappHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-full border-[1.5px] border-ivory/25 px-5 py-3 text-sm font-semibold text-ivory/90 transition-colors hover:border-exylet-orange hover:text-exylet-orange focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-exylet-orange sm:w-auto"
+                    >
+                      <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                      <span>WhatsApp</span>
+                    </a>
+                  ) : null}
+
+                  {brandConfig.contact.email ? (
+                    <a
+                      href={`mailto:${brandConfig.contact.email}`}
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-full border-[1.5px] border-ivory/25 px-5 py-3 text-sm font-semibold text-ivory/90 transition-colors hover:border-exylet-orange hover:text-exylet-orange focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-exylet-orange sm:w-auto"
+                    >
+                      <Mail className="h-4 w-4" aria-hidden="true" />
+                      <span>Email directly</span>
+                    </a>
+                  ) : null}
                 </div>
               </form>
             </div>

@@ -56,7 +56,11 @@ export function Footer() {
         </div>
 
         {/* Middle Architectural Directory Grid */}
-        <div className="grid grid-cols-2 gap-10 border-y-[1.5px] border-ivory/15 py-12 sm:grid-cols-3 lg:grid-cols-5">
+        <div
+          className={`grid grid-cols-2 gap-10 border-y-[1.5px] border-ivory/15 py-12 sm:grid-cols-3 ${
+            brandConfig.socials.length > 0 ? "lg:grid-cols-5" : "lg:grid-cols-4"
+          }`}
+        >
           <div>
             <h3 className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-exylet-orange">
               Company
@@ -127,28 +131,84 @@ export function Footer() {
             <h3 className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-exylet-orange">
               Contact
             </h3>
-            <ul className="mt-4 space-y-3 text-sm text-ivory/65">
-              {footerData.contactPlaceholders.map((item) => (
-                <li key={item.label}>
+            <ul className="mt-4 space-y-3 text-sm text-ivory/75">
+              {brandConfig.contact.email ? (
+                <li>
                   <span className="block font-mono text-[10px] uppercase tracking-wider text-ivory/40">
-                    {item.label}
+                    Email
                   </span>
-                  <span>{item.value}</span>
+                  <a
+                    href={`mailto:${brandConfig.contact.email}`}
+                    className="break-all transition-colors hover:text-ivory focus-visible:text-ivory"
+                  >
+                    {brandConfig.contact.email}
+                  </a>
                 </li>
-              ))}
+              ) : null}
+              {brandConfig.contact.whatsapp &&
+              brandConfig.contact.whatsappHref ? (
+                <li>
+                  <span className="block font-mono text-[10px] uppercase tracking-wider text-ivory/40">
+                    WhatsApp
+                  </span>
+                  <a
+                    href={brandConfig.contact.whatsappHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="transition-colors hover:text-ivory focus-visible:text-ivory"
+                  >
+                    {brandConfig.contact.whatsapp}
+                  </a>
+                </li>
+              ) : null}
+              {brandConfig.contact.location ? (
+                <li>
+                  <span className="block font-mono text-[10px] uppercase tracking-wider text-ivory/40">
+                    Location
+                  </span>
+                  <span>{brandConfig.contact.location}</span>
+                </li>
+              ) : null}
+              <li>
+                <Link
+                  href="/contact"
+                  className="group inline-flex items-center gap-1.5 text-exylet-orange transition-colors hover:text-ivory focus-visible:text-ivory"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="exylet-shear inline-block h-2 w-2 bg-brick-red"
+                  />
+                  <span>Start a project</span>
+                </Link>
+              </li>
             </ul>
           </div>
 
-          <div className="col-span-2 sm:col-span-1">
-            <h3 className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-exylet-orange">
-              Social
-            </h3>
-            <ul className="mt-4 space-y-2.5 text-sm text-ivory/65">
-              {footerData.socialPlaceholders.map((label) => (
-                <li key={label}>{label}</li>
-              ))}
-            </ul>
-          </div>
+          {brandConfig.socials.length > 0 ? (
+            <div className="col-span-2 sm:col-span-1">
+              <h3 className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-exylet-orange">
+                Social
+              </h3>
+              <ul className="mt-4 space-y-2.5 text-sm text-ivory/75">
+                {brandConfig.socials.map((social) => (
+                  <li key={social.label}>
+                    <a
+                      href={social.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group inline-flex items-center gap-1.5 transition-colors hover:text-ivory focus-visible:text-ivory"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="exylet-shear inline-block h-2 w-2 bg-brick-red opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+                      />
+                      <span>{social.label}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
         </div>
 
         {/* Bottom Copyright Row */}
