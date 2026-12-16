@@ -38,19 +38,19 @@ export function Navbar() {
     <header className="sticky top-4 z-50 mx-auto w-full max-w-6xl px-4 sm:px-6">
       <nav
         aria-label="Primary navigation"
-        className="flex items-center justify-between rounded-full border border-charcoal/10 bg-ivory/85 px-4 py-2.5 shadow-[0_8px_30px_rgba(41,39,35,0.06)] backdrop-blur-md sm:px-6"
+        className="flex items-center justify-between rounded-full border-[1.5px] border-charcoal/[0.14] bg-white/95 px-4 py-2.5 shadow-[0_12px_32px_-12px_rgba(0,0,0,0.28)] backdrop-blur-md sm:px-6"
       >
         <Link
           href="/"
           aria-label={`${brandConfig.name} home`}
-          className="flex shrink-0 items-center rounded-full py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brick-red focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
+          className="flex shrink-0 items-center rounded-full py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-charcoal focus-visible:ring-offset-2 focus-visible:ring-offset-white"
         >
           <Image
             src={brandConfig.logo.src}
             alt={brandConfig.logo.alt}
             width={132}
             height={36}
-            className="h-6 w-auto object-contain mix-blend-multiply sm:h-7"
+            className="h-6 w-auto object-contain sm:h-7"
             priority
           />
         </Link>
@@ -67,13 +67,22 @@ export function Navbar() {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brick-red focus-visible:ring-offset-2 focus-visible:ring-offset-ivory",
+                  "group relative inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-charcoal focus-visible:ring-offset-2 focus-visible:ring-offset-white lg:px-3.5",
                   isActive
-                    ? "bg-beige text-charcoal"
-                    : "text-charcoal/75 hover:bg-beige/60 hover:text-charcoal"
+                    ? "bg-ivory text-charcoal"
+                    : "text-charcoal/75 hover:bg-ivory/80 hover:text-charcoal"
                 )}
               >
-                {item.label}
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "exylet-shear inline-block h-2 w-2.5 bg-brick-red transition-all duration-200",
+                    isActive
+                      ? "opacity-100 scale-100"
+                      : "opacity-0 scale-75 group-hover:opacity-100 group-hover:scale-100"
+                  )}
+                />
+                <span>{item.label}</span>
               </Link>
             );
           })}
@@ -82,10 +91,13 @@ export function Navbar() {
         <div className="flex items-center gap-2">
           <Link
             href={brandConfig.primaryCta.href}
-            className="hidden items-center gap-1.5 rounded-full bg-exylet-orange px-4 py-2 text-sm font-semibold text-charcoal transition-all duration-200 hover:bg-exylet-orange/90 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brick-red focus-visible:ring-offset-2 focus-visible:ring-offset-ivory sm:inline-flex"
+            className="group hidden items-center gap-1.5 whitespace-nowrap rounded-full bg-charcoal px-4 py-2 text-sm font-semibold text-ivory transition-all duration-200 hover:bg-exylet-orange hover:text-charcoal hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-charcoal focus-visible:ring-offset-2 focus-visible:ring-offset-white sm:inline-flex lg:px-4.5"
           >
             <span>{brandConfig.primaryCta.label}</span>
-            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            <ArrowUpRight
+              className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              aria-hidden="true"
+            />
           </Link>
 
           <button
@@ -94,7 +106,7 @@ export function Navbar() {
             aria-expanded={isOpen}
             aria-controls="mobile-nav-menu"
             aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-charcoal/15 bg-white/80 text-charcoal transition-colors hover:bg-beige focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brick-red focus-visible:ring-offset-2 focus-visible:ring-offset-ivory md:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-charcoal/15 bg-ivory text-charcoal transition-colors hover:bg-beige focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-charcoal focus-visible:ring-offset-2 focus-visible:ring-offset-white md:hidden"
           >
             {isOpen ? (
               <X className="h-5 w-5" aria-hidden="true" />
@@ -113,7 +125,7 @@ export function Navbar() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.98 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-2 rounded-3xl border border-charcoal/10 bg-ivory/95 p-4 shadow-[0_16px_40px_rgba(41,39,35,0.1)] backdrop-blur-md md:hidden"
+            className="mt-2 rounded-3xl border-[1.5px] border-charcoal/[0.14] bg-white/95 p-4 shadow-[0_16px_40px_rgba(0,0,0,0.18)] backdrop-blur-md md:hidden"
           >
             <div className="flex flex-col gap-1">
               {brandConfig.navigation.map((item) => {
@@ -128,13 +140,20 @@ export function Navbar() {
                     href={item.href}
                     onClick={() => setOpenPathname(null)}
                     className={cn(
-                      "rounded-2xl px-4 py-3 text-base font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brick-red",
+                      "flex items-center gap-2 rounded-2xl px-4 py-3 text-base font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-charcoal",
                       isActive
-                        ? "bg-beige text-charcoal"
-                        : "text-charcoal/80 hover:bg-beige/60 hover:text-charcoal"
+                        ? "bg-ivory text-charcoal"
+                        : "text-charcoal/80 hover:bg-ivory/80 hover:text-charcoal"
                     )}
                   >
-                    {item.label}
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        "exylet-shear inline-block h-2 w-2.5 bg-brick-red",
+                        isActive ? "opacity-100" : "opacity-35"
+                      )}
+                    />
+                    <span>{item.label}</span>
                   </Link>
                 );
               })}
@@ -143,7 +162,7 @@ export function Navbar() {
               <Link
                 href={brandConfig.primaryCta.href}
                 onClick={() => setOpenPathname(null)}
-                className="flex w-full items-center justify-center gap-1.5 rounded-full bg-exylet-orange px-5 py-3 text-sm font-semibold text-charcoal transition-colors hover:bg-exylet-orange/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brick-red"
+                className="flex w-full items-center justify-center gap-1.5 rounded-full bg-charcoal px-5 py-3 text-sm font-semibold text-ivory transition-colors hover:bg-exylet-orange hover:text-charcoal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-charcoal"
               >
                 <span>{brandConfig.primaryCta.label}</span>
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />

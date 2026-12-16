@@ -1,66 +1,116 @@
-import { FadeIn } from "@/components/animations/fade-in";
+"use client";
+
+import { motion } from "framer-motion";
 import { WorkCard } from "@/components/sections/work-card";
 import { workData } from "@/lib/data/work";
 
+const GRID_SPAN_CLASSES: readonly string[] = [
+  "lg:col-span-7",
+  "lg:col-span-5",
+  "lg:col-span-4",
+  "lg:col-span-4",
+  "md:col-span-2 lg:col-span-4",
+];
+
 /**
- * Editorial "Work Showcase" section displaying five industry concept demos.
+ * Dark Charcoal (#292723) Kinetic Modular Showcase grid for the five demo concepts.
  */
 export function WorkSection() {
   return (
     <section
       id="work"
       aria-labelledby="work-heading"
-      className="border-t border-charcoal/10 bg-beige py-20 sm:py-24 lg:py-28"
+      className="surface-dark relative overflow-hidden border-t-[1.5px] border-ivory/15 bg-kinetic-grid-dark py-20 text-ivory sm:py-24 lg:py-28"
     >
-      <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-        {/* Section Introduction */}
-        <div className="grid grid-cols-1 items-end gap-6 lg:grid-cols-12 lg:gap-12">
+      {/* Subtle tactile surface grain */}
+      <div aria-hidden="true" className="bg-kinetic-grain absolute inset-0" />
+
+      <div className="relative z-10 mx-auto w-full max-w-6xl px-4 sm:px-6">
+        {/* Asymmetric Editorial Header */}
+        <div className="grid grid-cols-1 items-end gap-8 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-7">
-            <FadeIn inView delay={0.05} yOffset={10}>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brick-red">
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              className="flex items-center gap-2.5"
+            >
+              <span
+                aria-hidden="true"
+                className="exylet-shear inline-block h-3 w-2.5 bg-brick-red"
+              />
+              <p className="text-xs font-bold uppercase tracking-[0.22em] text-exylet-orange">
                 {workData.eyebrow}
               </p>
-            </FadeIn>
+            </motion.div>
 
-            <FadeIn inView delay={0.12} yOffset={14}>
-              <h2
-                id="work-heading"
-                className="mt-4 font-heading text-3xl font-semibold leading-[1.12] tracking-tight text-charcoal sm:text-4xl lg:text-[2.75rem]"
-              >
-                {workData.heading}
-              </h2>
-            </FadeIn>
+            <motion.h2
+              id="work-heading"
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, amount: 0.2 }}
+              className="mt-4 font-heading text-3xl font-extrabold leading-[1.06] tracking-[-0.03em] text-ivory sm:text-5xl lg:text-[3rem]"
+            >
+              <span className="block overflow-hidden pb-1">
+                <motion.span
+                  variants={{
+                    hidden: { y: "100%", opacity: 0 },
+                    visible: {
+                      y: 0,
+                      opacity: 1,
+                      transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] },
+                    },
+                  }}
+                  className="block"
+                >
+                  {workData.heading}
+                </motion.span>
+              </span>
+            </motion.h2>
           </div>
 
-          <div className="lg:col-span-5">
-            <FadeIn inView delay={0.18} yOffset={12}>
-              <p className="text-base leading-relaxed text-charcoal/75 sm:text-lg">
-                {workData.supportingText}
-              </p>
-            </FadeIn>
-          </div>
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{
+              duration: 0.5,
+              delay: 0.12,
+              ease: [0.22, 1, 0.36, 1],
+            }}
+            className="lg:col-span-5"
+          >
+            <p className="text-base leading-relaxed text-ivory/75 sm:text-lg">
+              {workData.supportingText}
+            </p>
+            <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-ivory/15 bg-ivory/5 px-3.5 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-ivory/80">
+              <span
+                aria-hidden="true"
+                className="h-1.5 w-1.5 rounded-full bg-exylet-orange"
+              />
+              <span>05 INTERACTIVE CONCEPTS {"//"} FICTIONAL DEMO BRANDS</span>
+            </div>
+          </motion.div>
         </div>
 
-        {/* Asymmetric Editorial Showcase Grid */}
-        <div className="mt-14 grid grid-cols-1 gap-6 sm:mt-16 md:grid-cols-12 md:gap-7">
+        {/* Asymmetric Modular Exhibition Grid */}
+        <div className="mt-14 grid grid-cols-1 gap-6 sm:mt-16 md:grid-cols-2 lg:grid-cols-12">
           {workData.concepts.map((concept, index) => (
-            <FadeIn
+            <motion.div
               key={concept.id}
-              inView
-              delay={0.06 + index * 0.06}
-              yOffset={14}
-              className={
-                concept.size === "feature"
-                  ? "md:col-span-7"
-                  : concept.size === "compact"
-                    ? "md:col-span-5"
-                    : concept.size === "wide"
-                      ? "md:col-span-12"
-                      : "md:col-span-6"
-              }
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{
+                duration: 0.5,
+                delay: 0.05 + index * 0.06,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              className={GRID_SPAN_CLASSES[index] ?? "lg:col-span-4"}
             >
-              <WorkCard concept={concept} exploreLabel={workData.exploreLabel} />
-            </FadeIn>
+              <WorkCard concept={concept} index={index} />
+            </motion.div>
           ))}
         </div>
       </div>

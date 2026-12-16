@@ -1,68 +1,117 @@
-import { FadeIn } from "@/components/animations/fade-in";
+"use client";
+
+import { motion } from "framer-motion";
 import { whyChooseData } from "@/lib/data/why-choose";
 
 /**
- * Editorial "Why Choose Exylet" section on Warm Ivory (#FAF7F1) background.
+ * Warm Ivory (#FAF7F1) Why Choose EXYLET section with a 2x2 architectural blueprint matrix.
  */
 export function WhyChooseSection() {
   return (
     <section
       id="why-exylet"
       aria-labelledby="why-exylet-heading"
-      className="bg-ivory py-20 sm:py-24 lg:py-28"
+      className="relative overflow-x-clip border-t-[1.5px] border-charcoal bg-ivory py-20 text-charcoal sm:py-24 lg:py-28"
     >
-      <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-14">
-          {/* Left Editorial Heading */}
-          <div className="lg:col-span-5">
-            <FadeIn inView delay={0.05} yOffset={10}>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brick-red">
+      {/* Subtle tactile surface grain */}
+      <div aria-hidden="true" className="bg-kinetic-grain absolute inset-0" />
+
+      <div className="relative z-10 mx-auto w-full max-w-6xl px-4 sm:px-6">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
+          {/* Left Sticky Editorial Column */}
+          <div className="lg:sticky lg:top-28 lg:col-span-5 lg:self-start">
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              className="flex items-center gap-2.5"
+            >
+              <span
+                aria-hidden="true"
+                className="exylet-shear inline-block h-3 w-2.5 bg-brick-red"
+              />
+              <p className="text-xs font-bold uppercase tracking-[0.22em] text-charcoal">
                 {whyChooseData.eyebrow}
               </p>
-            </FadeIn>
+            </motion.div>
 
-            <FadeIn inView delay={0.12} yOffset={14}>
-              <h2
-                id="why-exylet-heading"
-                className="mt-4 font-heading text-3xl font-semibold leading-[1.12] tracking-tight text-charcoal sm:text-4xl lg:text-[2.75rem]"
-              >
-                {whyChooseData.heading}
-              </h2>
-            </FadeIn>
+            <motion.h2
+              id="why-exylet-heading"
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, amount: 0.2 }}
+              className="mt-4 font-heading text-3xl font-extrabold leading-[1.06] tracking-[-0.03em] text-charcoal sm:text-5xl lg:text-[3rem]"
+            >
+              <span className="block overflow-hidden pb-1">
+                <motion.span
+                  variants={{
+                    hidden: { y: "100%", opacity: 0 },
+                    visible: {
+                      y: 0,
+                      opacity: 1,
+                      transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] },
+                    },
+                  }}
+                  className="block"
+                >
+                  {whyChooseData.heading}
+                </motion.span>
+              </span>
+            </motion.h2>
 
-            <FadeIn inView delay={0.18} yOffset={8}>
-              <div
-                aria-hidden="true"
-                className="mt-8 hidden items-center gap-3 lg:flex"
-              >
-                <span className="h-2 w-2 rounded-full bg-exylet-orange" />
-                <span className="h-px w-24 bg-charcoal/20" />
-              </div>
-            </FadeIn>
+            {/* 3-bar EXYLET geometric slat motif echoing Logo.jpeg */}
+            <div
+              aria-hidden="true"
+              className="mt-8 hidden flex-col gap-1.5 lg:flex"
+            >
+              <span className="h-1.5 w-12 bg-exylet-orange" />
+              <span className="h-1.5 w-8 bg-charcoal" />
+              <span className="h-1.5 w-12 bg-brick-red" />
+            </div>
           </div>
 
-          {/* Right 2x2 Editorial Content Grid */}
-          <div className="grid grid-cols-1 gap-x-10 gap-y-10 sm:grid-cols-2 lg:col-span-7">
-            {whyChooseData.items.map((item, index) => (
-              <FadeIn
-                key={item.number}
-                inView
-                delay={0.08 + index * 0.06}
-                yOffset={14}
-              >
-                <article className="border-t border-charcoal/15 pt-6">
-                  <span className="font-heading text-xs font-semibold tracking-[0.2em] text-brick-red">
-                    {item.number}
-                  </span>
-                  <h3 className="mt-3 font-heading text-xl font-semibold text-charcoal sm:text-2xl">
+          {/* Right 2x2 Architectural Blueprint Matrix */}
+          <div className="lg:col-span-7">
+            <div className="grid grid-cols-1 border-t-[1.5px] border-l-[1.5px] border-charcoal sm:grid-cols-2">
+              {whyChooseData.items.map((item, index) => (
+                <motion.article
+                  key={item.number}
+                  initial={{ opacity: 0, y: 12 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{
+                    duration: 0.45,
+                    delay: 0.05 + index * 0.06,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  className="group relative border-r-[1.5px] border-b-[1.5px] border-charcoal bg-ivory p-7 transition-colors duration-200 sm:p-8 md:hover:bg-beige/75"
+                >
+                  {/* Left Brick Red accent bar on hover */}
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-0 bottom-0 left-0 w-1 origin-top scale-y-0 bg-brick-red transition-transform duration-200 md:group-hover:scale-y-100"
+                  />
+
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-xs font-bold tabular-nums tracking-[0.2em] text-brick-red">
+                      {item.number}
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className="exylet-shear inline-block h-2.5 w-2 bg-brick-red opacity-40 transition-opacity duration-200 md:group-hover:opacity-100"
+                    />
+                  </div>
+
+                  <h3 className="mt-5 font-heading text-xl font-bold text-charcoal sm:text-2xl">
                     {item.title}
                   </h3>
                   <p className="mt-2.5 text-sm leading-relaxed text-charcoal/75 sm:text-base">
                     {item.description}
                   </p>
-                </article>
-              </FadeIn>
-            ))}
+                </motion.article>
+              ))}
+            </div>
           </div>
         </div>
       </div>

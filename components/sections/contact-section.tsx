@@ -1,15 +1,16 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { motion } from "framer-motion";
 import { ArrowUpRight, CheckCircle2, Info } from "lucide-react";
-import { FadeIn } from "@/components/animations/fade-in";
+import { brandConfig } from "@/lib/config/brand";
 import { contactData } from "@/lib/data/contact";
+import { cn } from "@/lib/utils/cn";
 import {
   submitProjectInquiry,
   type InquiryResult,
   type ProjectInquiryPayload,
 } from "@/lib/utils/inquiry";
-import { cn } from "@/lib/utils/cn";
 
 type FormErrors = Partial<Record<keyof ProjectInquiryPayload, string>>;
 
@@ -52,7 +53,7 @@ function validateInquiry(values: ProjectInquiryPayload): FormErrors {
 }
 
 /**
- * Charcoal (#292723) Contact / Start a Project section with validated inquiry form.
+ * Deep Charcoal (#292723) Contact / Start a Project section with dark architectural brief frame.
  */
 export function ContactSection() {
   const [values, setValues] = useState<ProjectInquiryPayload>(INITIAL_VALUES);
@@ -90,66 +91,162 @@ export function ContactSection() {
   }
 
   const inputBaseClass =
-    "mt-2 w-full rounded-xl border border-ivory/15 bg-white/[0.04] px-4 py-3 text-sm text-ivory placeholder:text-ivory/40 transition-colors focus:border-exylet-orange focus:bg-white/[0.06] focus:outline-none";
+    "mt-2 w-full rounded-lg border-[1.5px] border-ivory/20 bg-[#292723]/80 px-4 py-3 text-sm text-ivory placeholder:text-ivory/40 transition-colors focus:border-exylet-orange focus:outline-none";
 
   return (
     <section
       id="contact"
       aria-labelledby="contact-heading"
-      className="bg-charcoal py-20 text-ivory sm:py-24 lg:py-28"
+      className="surface-dark relative overflow-hidden border-t-[1.5px] border-ivory/15 bg-kinetic-grid-dark py-20 text-ivory sm:py-24 lg:py-28"
     >
-      <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-14">
-          {/* Left Column: Editorial Intro */}
+      {/* Subtle tactile surface grain */}
+      <div aria-hidden="true" className="bg-kinetic-grain absolute inset-0" />
+
+      {/* Subtle radial warm amber studio wash behind form column */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(circle at 75% 45%, rgba(233, 161, 95, 0.09), transparent 60%)",
+        }}
+      />
+
+      <div className="relative z-10 mx-auto w-full max-w-6xl px-4 sm:px-6">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
+          {/* Left Column: Editorial Intro & Configurable Contact Ledger */}
           <div className="lg:col-span-5">
-            <FadeIn inView delay={0.05} yOffset={10}>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-exylet-orange">
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              className="flex items-center gap-2.5"
+            >
+              <span
+                aria-hidden="true"
+                className="exylet-shear inline-block h-3 w-2.5 bg-brick-red"
+              />
+              <p className="text-xs font-bold uppercase tracking-[0.22em] text-exylet-orange">
                 {contactData.eyebrow}
               </p>
-            </FadeIn>
+            </motion.div>
 
-            <FadeIn inView delay={0.12} yOffset={14}>
-              <h2
-                id="contact-heading"
-                className="mt-4 font-heading text-3xl font-semibold leading-[1.12] tracking-tight text-ivory sm:text-4xl lg:text-[2.85rem]"
-              >
-                {contactData.heading}
-              </h2>
-            </FadeIn>
+            <motion.h2
+              id="contact-heading"
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, amount: 0.2 }}
+              className="mt-4 font-heading text-3xl font-extrabold leading-[1.06] tracking-[-0.03em] text-ivory sm:text-5xl lg:text-[3rem]"
+            >
+              <span className="block overflow-hidden pb-1">
+                <motion.span
+                  variants={{
+                    hidden: { y: "100%", opacity: 0 },
+                    visible: {
+                      y: 0,
+                      opacity: 1,
+                      transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] },
+                    },
+                  }}
+                  className="block"
+                >
+                  {contactData.heading}
+                </motion.span>
+              </span>
+            </motion.h2>
 
-            <FadeIn inView delay={0.18} yOffset={12}>
-              <p className="mt-6 text-base leading-relaxed text-ivory/75 sm:text-lg">
-                {contactData.supportingText}
-              </p>
-            </FadeIn>
+            <motion.p
+              initial={{ opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{
+                duration: 0.5,
+                delay: 0.12,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              className="mt-5 text-base leading-relaxed text-ivory/75 sm:text-lg"
+            >
+              {contactData.supportingText}
+            </motion.p>
 
-            <FadeIn inView delay={0.24} yOffset={10}>
-              <div className="mt-10 border-t border-ivory/12 pt-6 text-sm text-ivory/60">
-                <p className="font-medium text-ivory/85">
-                  Direct email integration
+            {/* Configurable Contact Channels Ledger */}
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{
+                duration: 0.5,
+                delay: 0.18,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              className="mt-10 divide-y divide-ivory/10 border-t-[1.5px] border-ivory/15"
+            >
+              <div className="py-4">
+                <p className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-exylet-orange">
+                  01 {"//"} EMAIL
                 </p>
-                <p className="mt-1 leading-relaxed">
-                  This inquiry form validates inputs client-side and routes
-                  through a configurable submission handler ready for API or
-                  email service connection.
+                <p className="mt-1 text-sm font-medium text-ivory/90">
+                  {brandConfig.contact.email}{" "}
+                  <span className="text-xs text-ivory/45">(placeholder)</span>
                 </p>
               </div>
-            </FadeIn>
+              <div className="py-4">
+                <p className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-exylet-orange">
+                  02 {"//"} LOCATION
+                </p>
+                <p className="mt-1 text-sm font-medium text-ivory/90">
+                  {brandConfig.contact.location}
+                </p>
+              </div>
+              <div className="py-4">
+                <p className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-exylet-orange">
+                  03 {"//"} AVAILABILITY
+                </p>
+                <p className="mt-1 text-sm font-medium text-ivory/90">
+                  Open for new projects
+                </p>
+              </div>
+            </motion.div>
           </div>
 
-          {/* Right Column: Inquiry Form */}
-          <div className="lg:col-span-7">
-            <FadeIn inView delay={0.14} yOffset={14}>
+          {/* Right Column: Dark Architectural Brief Frame */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{
+              duration: 0.55,
+              delay: 0.1,
+              ease: [0.22, 1, 0.36, 1],
+            }}
+            className="lg:col-span-7"
+          >
+            <div className="overflow-hidden rounded-xl border-[1.5px] border-ivory/15 bg-[#1E1D1A] shadow-[0_24px_60px_rgba(0,0,0,0.4)]">
+              {/* Coordinate Header Bar */}
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ivory/12 px-5 py-3 font-mono text-[11px] uppercase tracking-[0.18em] text-ivory/75 sm:px-8">
+                <span className="flex items-center gap-2">
+                  <span
+                    aria-hidden="true"
+                    className="exylet-shear inline-block h-2.5 w-2 bg-brick-red"
+                  />
+                  <span>PROJECT BRIEF {"//"} START A CONVERSATION</span>
+                </span>
+                <span className="rounded-full border border-ivory/15 bg-ivory/5 px-2.5 py-0.5 text-[10px] text-exylet-orange">
+                  CLIENT-SIDE VALIDATED
+                </span>
+              </div>
+
               <form
                 onSubmit={handleSubmit}
                 noValidate
-                className="rounded-2xl border border-ivory/12 bg-white/[0.03] p-6 sm:p-8 lg:p-10"
+                className="p-6 sm:p-8 lg:p-9"
               >
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                   <div>
                     <label
                       htmlFor="contact-full-name"
-                      className="block text-xs font-semibold uppercase tracking-wider text-ivory/80"
+                      className="block font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-ivory/80"
                     >
                       Full name
                     </label>
@@ -178,7 +275,7 @@ export function ContactSection() {
                   <div>
                     <label
                       htmlFor="contact-email"
-                      className="block text-xs font-semibold uppercase tracking-wider text-ivory/80"
+                      className="block font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-ivory/80"
                     >
                       Email address
                     </label>
@@ -207,7 +304,7 @@ export function ContactSection() {
                   <div>
                     <label
                       htmlFor="contact-business"
-                      className="block text-xs font-semibold uppercase tracking-wider text-ivory/80"
+                      className="block font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-ivory/80"
                     >
                       Business name
                     </label>
@@ -238,7 +335,7 @@ export function ContactSection() {
                   <div>
                     <label
                       htmlFor="contact-category"
-                      className="block text-xs font-semibold uppercase tracking-wider text-ivory/80"
+                      className="block font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-ivory/80"
                     >
                       Website category
                     </label>
@@ -251,7 +348,6 @@ export function ContactSection() {
                       aria-invalid={Boolean(errors.category)}
                       className={cn(
                         inputBaseClass,
-                        "bg-charcoal text-ivory",
                         errors.category && "border-brick-red"
                       )}
                     >
@@ -279,7 +375,7 @@ export function ContactSection() {
                 <div className="mt-5">
                   <label
                     htmlFor="contact-description"
-                    className="block text-xs font-semibold uppercase tracking-wider text-ivory/80"
+                    className="block font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-ivory/80"
                   >
                     Project description
                   </label>
@@ -308,7 +404,7 @@ export function ContactSection() {
                 {result?.status === "preview" ? (
                   <div
                     role="status"
-                    className="mt-5 flex items-start gap-3 rounded-xl border border-exylet-orange/40 bg-exylet-orange/10 p-4 text-sm text-ivory"
+                    className="mt-5 flex items-start gap-3 rounded-lg border-[1.5px] border-exylet-orange/50 bg-exylet-orange/10 p-4 text-sm text-ivory"
                   >
                     <Info
                       className="mt-0.5 h-4 w-4 shrink-0 text-exylet-orange"
@@ -328,7 +424,7 @@ export function ContactSection() {
                 {result?.status === "sent" ? (
                   <div
                     role="status"
-                    className="mt-5 flex items-start gap-3 rounded-xl border border-exylet-orange/40 bg-exylet-orange/15 p-4 text-sm text-ivory"
+                    className="mt-5 flex items-start gap-3 rounded-lg border-[1.5px] border-exylet-orange/50 bg-exylet-orange/15 p-4 text-sm text-ivory"
                   >
                     <CheckCircle2
                       className="mt-0.5 h-4 w-4 shrink-0 text-exylet-orange"
@@ -341,7 +437,7 @@ export function ContactSection() {
                 {result?.status === "error" ? (
                   <div
                     role="alert"
-                    className="mt-5 rounded-xl border border-brick-red/60 bg-brick-red/15 p-4 text-sm text-ivory"
+                    className="mt-5 rounded-lg border-[1.5px] border-brick-red/70 bg-brick-red/15 p-4 text-sm text-ivory"
                   >
                     {result.message}
                   </div>
@@ -351,17 +447,20 @@ export function ContactSection() {
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-exylet-orange px-7 py-3.5 text-sm font-semibold text-charcoal transition-all duration-200 hover:bg-exylet-orange/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory focus-visible:ring-offset-2 focus-visible:ring-offset-charcoal disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+                    className="group inline-flex w-full items-center justify-center gap-2 rounded-full bg-exylet-orange px-7 py-3.5 text-sm font-bold text-charcoal transition-all duration-200 hover:bg-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-exylet-orange focus-visible:ring-offset-2 focus-visible:ring-offset-[#1E1D1A] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
                   >
                     <span>
                       {isSubmitting ? "Sending..." : contactData.submitLabel}
                     </span>
-                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                    <ArrowUpRight
+                      className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      aria-hidden="true"
+                    />
                   </button>
                 </div>
               </form>
-            </FadeIn>
-          </div>
+            </div>
+          </motion.div>
         </div>
       </div>
     </section>

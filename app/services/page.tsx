@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
-import { RoutePlaceholder } from "@/components/ui/route-placeholder";
+import { PageHeader } from "@/components/layout/page-header";
+import { ContactSection } from "@/components/sections/contact-section";
+import { ProcessSection } from "@/components/sections/process-section";
+import { ServicesSection } from "@/components/sections/services-section";
+import { WhyChooseSection } from "@/components/sections/why-choose-section";
 import { brandConfig } from "@/lib/config/brand";
 
 export const metadata: Metadata = {
@@ -17,5 +21,19 @@ export const metadata: Metadata = {
 };
 
 export default function ServicesPage() {
-  return <RoutePlaceholder title="Services" routePath="/services" />;
+  return (
+    <main className="flex-1">
+      <PageHeader
+        breadcrumb="Services"
+        eyebrow="SERVICES & CAPABILITIES"
+        title="Websites designed to earn trust and grow with you."
+        description="From focused landing pages to complete digital storefronts, explore how we design, build, and support websites for growing businesses."
+        tag="CAPABILITIES // 06"
+      />
+      <ServicesSection />
+      <WhyChooseSection />
+      <ProcessSection />
+      <ContactSection />
+    </main>
+  );
 }
