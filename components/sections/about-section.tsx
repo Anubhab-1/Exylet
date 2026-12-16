@@ -1,14 +1,28 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useRef } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
 import { aboutData } from "@/lib/data/about";
 
 /**
- * Stark Warm Ivory (#FAF7F1) About section with a 1.5px Charcoal modular manifesto grid.
+ * Stark Warm Ivory (#FAF7F1) About section with scroll-linked slat motion
+ * and a 1.5px Charcoal modular manifesto grid.
  */
 export function AboutSection() {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "end start"],
+  });
+
+  // Scroll-linked horizontal glide for the 3-bar EXYLET slat motif
+  const bar1X = useTransform(scrollYProgress, [0, 1], [-8, 16]);
+  const bar2X = useTransform(scrollYProgress, [0, 1], [6, -10]);
+  const bar3X = useTransform(scrollYProgress, [0, 1], [-4, 20]);
+
   return (
     <section
+      ref={sectionRef}
       id="about"
       aria-labelledby="about-heading"
       className="relative overflow-hidden border-t-[1.5px] border-charcoal bg-ivory py-20 text-charcoal sm:py-24 lg:py-28"
@@ -80,7 +94,7 @@ export function AboutSection() {
             </motion.h2>
           </div>
 
-          {/* Right: 1.5px vertical Charcoal rule + 3-bar EXYLET geometric slat motif + intro */}
+          {/* Right: 1.5px vertical Charcoal rule + scroll-reactive 3-bar slat motif */}
           <motion.div
             initial={{ opacity: 0, y: 14 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -92,14 +106,19 @@ export function AboutSection() {
             }}
             className="lg:col-span-6 lg:border-l-[1.5px] lg:border-charcoal lg:pl-10"
           >
-            {/* 3-bar geometric slat motif echoing the detached E bars in Logo.jpeg */}
-            <div
-              aria-hidden="true"
-              className="mb-5 flex flex-col gap-1.5"
-            >
-              <span className="h-1.5 w-10 bg-exylet-orange" />
-              <span className="h-1.5 w-7 bg-charcoal" />
-              <span className="h-1.5 w-10 bg-brick-red" />
+            <div aria-hidden="true" className="mb-5 flex flex-col gap-1.5">
+              <motion.span
+                style={{ x: bar1X }}
+                className="h-1.5 w-12 bg-exylet-orange"
+              />
+              <motion.span
+                style={{ x: bar2X }}
+                className="h-1.5 w-8 bg-charcoal"
+              />
+              <motion.span
+                style={{ x: bar3X }}
+                className="h-1.5 w-12 bg-brick-red"
+              />
             </div>
 
             <p className="text-base leading-relaxed text-charcoal/85 sm:text-lg">
@@ -115,18 +134,19 @@ export function AboutSection() {
             return (
               <motion.article
                 key={statement.label}
-                initial={{ opacity: 0, y: 14 }}
+                initial={{ opacity: 0, y: 16 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.2 }}
                 transition={{
                   duration: 0.5,
-                  delay: 0.08 + index * 0.08,
+                  delay: 0.08 + index * 0.09,
                   ease: [0.22, 1, 0.36, 1],
                 }}
+                whileHover={{ y: -2 }}
                 className={
                   isMission
-                    ? "flex flex-col justify-between bg-exylet-orange p-7 text-charcoal sm:p-9 lg:p-10"
-                    : "surface-dark flex flex-col justify-between border-t-[1.5px] border-charcoal bg-charcoal p-7 text-ivory sm:p-9 md:border-t-0 md:border-l-[1.5px] lg:p-10"
+                    ? "group relative flex flex-col justify-between bg-exylet-orange p-7 text-charcoal transition-shadow duration-200 sm:p-9 lg:p-10"
+                    : "surface-dark group relative flex flex-col justify-between border-t-[1.5px] border-charcoal bg-charcoal p-7 text-ivory transition-shadow duration-200 sm:p-9 md:border-t-0 md:border-l-[1.5px] lg:p-10"
                 }
               >
                 <div className="flex items-center justify-between gap-4">
@@ -143,8 +163,8 @@ export function AboutSection() {
                     aria-hidden="true"
                     className={
                       isMission
-                        ? "exylet-shear inline-block h-3 w-3 bg-brick-red"
-                        : "exylet-shear inline-block h-3 w-3 bg-exylet-orange"
+                        ? "exylet-shear inline-block h-3 w-3 bg-brick-red transition-transform duration-300 group-hover:scale-125"
+                        : "exylet-shear inline-block h-3 w-3 bg-exylet-orange transition-transform duration-300 group-hover:scale-125"
                     }
                   />
                 </div>
@@ -179,24 +199,30 @@ export function AboutSection() {
             {aboutData.values.map((value, index) => (
               <motion.article
                 key={value.title}
-                initial={{ opacity: 0, y: 12 }}
+                initial={{ opacity: 0, y: 14 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.2 }}
                 transition={{
                   duration: 0.45,
-                  delay: 0.06 + index * 0.07,
+                  delay: 0.06 + index * 0.08,
                   ease: [0.22, 1, 0.36, 1],
                 }}
-                whileHover={{ backgroundColor: "rgba(238, 232, 220, 0.65)" }}
-                className="group p-6 transition-colors duration-200 sm:p-8"
+                whileHover={{ backgroundColor: "rgba(238, 232, 220, 0.7)" }}
+                className="group relative overflow-hidden p-6 transition-colors duration-200 sm:p-8"
               >
+                {/* Animated top sweep line on hover */}
+                <span
+                  aria-hidden="true"
+                  className="absolute top-0 right-0 left-0 h-[3px] origin-left scale-x-0 bg-brick-red transition-transform duration-300 md:group-hover:scale-x-100"
+                />
+
                 <div className="flex items-center justify-between">
                   <span className="font-heading text-3xl font-extrabold tabular-nums tracking-tight text-charcoal/30 transition-colors duration-200 group-hover:text-brick-red sm:text-4xl">
                     {value.number}
                   </span>
                   <span
                     aria-hidden="true"
-                    className="exylet-shear inline-block h-3 w-2.5 bg-brick-red opacity-45 transition-opacity duration-200 group-hover:opacity-100"
+                    className="exylet-shear inline-block h-3 w-2.5 bg-brick-red opacity-45 transition-all duration-200 group-hover:scale-110 group-hover:opacity-100"
                   />
                 </div>
                 <h4 className="mt-5 font-heading text-xl font-bold text-charcoal sm:text-2xl">

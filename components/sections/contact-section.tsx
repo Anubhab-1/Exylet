@@ -53,13 +53,22 @@ function validateInquiry(values: ProjectInquiryPayload): FormErrors {
 }
 
 /**
- * Deep Charcoal (#292723) Contact / Start a Project section with dark architectural brief frame.
+ * Deep Charcoal (#292723) Contact / Start a Project section with live brief completion meter.
  */
 export function ContactSection() {
   const [values, setValues] = useState<ProjectInquiryPayload>(INITIAL_VALUES);
   const [errors, setErrors] = useState<FormErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [result, setResult] = useState<InquiryResult | null>(null);
+
+  const completedCount = [
+    values.fullName.trim().length > 0,
+    values.email.trim().length > 0,
+    values.businessName.trim().length > 0,
+    values.category.length > 0,
+    values.description.trim().length >= 15,
+  ].filter(Boolean).length;
+  const completionPct = Math.round((completedCount / 5) * 100);
 
   function updateField(field: keyof ProjectInquiryPayload, value: string) {
     setValues((prev) => ({ ...prev, [field]: value }));
@@ -223,18 +232,26 @@ export function ContactSection() {
             className="lg:col-span-7"
           >
             <div className="overflow-hidden rounded-xl border-[1.5px] border-ivory/15 bg-[#1E1D1A] shadow-[0_24px_60px_rgba(0,0,0,0.4)]">
-              {/* Coordinate Header Bar */}
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ivory/12 px-5 py-3 font-mono text-[11px] uppercase tracking-[0.18em] text-ivory/75 sm:px-8">
-                <span className="flex items-center gap-2">
-                  <span
-                    aria-hidden="true"
-                    className="exylet-shear inline-block h-2.5 w-2 bg-brick-red"
-                  />
-                  <span>PROJECT BRIEF {"//"} START A CONVERSATION</span>
-                </span>
-                <span className="rounded-full border border-ivory/15 bg-ivory/5 px-2.5 py-0.5 text-[10px] text-exylet-orange">
-                  CLIENT-SIDE VALIDATED
-                </span>
+              {/* Coordinate Header Bar with Live Completion Meter */}
+              <div className="relative border-b border-ivory/12 px-5 py-3 font-mono text-[11px] uppercase tracking-[0.18em] text-ivory/75 sm:px-8">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="flex items-center gap-2">
+                    <span
+                      aria-hidden="true"
+                      className="exylet-shear inline-block h-2.5 w-2 bg-brick-red"
+                    />
+                    <span>PROJECT BRIEF {"//"} START A CONVERSATION</span>
+                  </span>
+                  <span className="rounded-full border border-ivory/15 bg-ivory/5 px-2.5 py-0.5 text-[10px] text-exylet-orange">
+                    BRIEF {completionPct}% COMPLETE
+                  </span>
+                </div>
+                <motion.div
+                  aria-hidden="true"
+                  animate={{ scaleX: completionPct / 100 }}
+                  transition={{ type: "spring", stiffness: 280, damping: 30 }}
+                  className="absolute right-0 bottom-0 left-0 h-[2px] origin-left bg-exylet-orange"
+                />
               </div>
 
               <form

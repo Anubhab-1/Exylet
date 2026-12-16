@@ -1,8 +1,39 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { WorkCard } from "@/components/sections/work-card";
 import { workData } from "@/lib/data/work";
+import { cn } from "@/lib/utils/cn";
+
+type WorkFilter = "all" | "hospitality" | "retail" | "architecture";
+
+const WORK_FILTERS: readonly {
+  readonly id: WorkFilter;
+  readonly label: string;
+  readonly ids: readonly string[];
+}[] = [
+  {
+    id: "all",
+    label: "All Concepts (05)",
+    ids: ["cafe", "restaurant", "bookstore", "brewery", "construction"],
+  },
+  {
+    id: "hospitality",
+    label: "Hospitality",
+    ids: ["cafe", "restaurant"],
+  },
+  {
+    id: "retail",
+    label: "Retail & Craft",
+    ids: ["bookstore", "brewery"],
+  },
+  {
+    id: "architecture",
+    label: "Architecture",
+    ids: ["construction"],
+  },
+];
 
 const GRID_SPAN_CLASSES: readonly string[] = [
   "lg:col-span-7",
@@ -13,9 +44,18 @@ const GRID_SPAN_CLASSES: readonly string[] = [
 ];
 
 /**
- * Dark Charcoal (#292723) Kinetic Modular Showcase grid for the five demo concepts.
+ * Dark Charcoal (#292723) Kinetic Modular Showcase grid with animated industry filters.
  */
 export function WorkSection() {
+  const [activeFilter, setActiveFilter] = useState<WorkFilter>("all");
+
+  const activeIds =
+    WORK_FILTERS.find((f) => f.id === activeFilter)?.ids ?? [];
+  const filteredConcepts = workData.concepts.filter((c) =>
+    activeIds.includes(c.id)
+  );
+  const isFiltered = activeFilter !== "all";
+
   return (
     <section
       id="work"
@@ -94,25 +134,82 @@ export function WorkSection() {
           </motion.div>
         </div>
 
-        {/* Asymmetric Modular Exhibition Grid */}
-        <div className="mt-14 grid grid-cols-1 gap-6 sm:mt-16 md:grid-cols-2 lg:grid-cols-12">
-          {workData.concepts.map((concept, index) => (
-            <motion.div
-              key={concept.id}
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
-              transition={{
-                duration: 0.5,
-                delay: 0.05 + index * 0.06,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-              className={GRID_SPAN_CLASSES[index] ?? "lg:col-span-4"}
-            >
-              <WorkCard concept={concept} index={index} />
-            </motion.div>
-          ))}
+        {/* Interactive Industry Filter Bar with Gliding layoutId Pill */}
+        <div
+          role="tablist"
+          aria-label="Filter showcase concepts by industry"
+          className="mt-10 flex flex-wrap items-center gap-2 border-b border-ivory/12 pb-6 sm:mt-12"
+        >
+          {WORK_FILTERS.map((filter) => {
+            const isSelected = activeFilter === filter.id;
+            return (
+              <button
+                key={filter.id}
+                role="tab"
+                type="button"
+                aria-selected={isSelected}
+                onClick={() => setActiveFilter(filter.id)}
+                className={cn(
+                  "relative rounded-full px-4 py-2 font-mono text-[11px] font-bold uppercase tracking-[0.16em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-exylet-orange",
+                  isSelected
+                    ? "text-charcoal"
+                    : "border border-ivory/15 bg-ivory/[0.03] text-ivory/75 hover:border-ivory/35 hover:text-ivory"
+                )}
+              >
+                {isSelected ? (
+                  <motion.span
+                    layoutId="work-filter-pill"
+                    aria-hidden="true"
+                    transition={{
+                      type: "spring",
+                      stiffness: 420,
+                      damping: 32,
+                    }}
+                    className="absolute inset-0 rounded-full bg-exylet-orange"
+                  />
+                ) : null}
+                <span className="relative z-10">{filter.label}</span>
+              </button>
+            );
+          })}
         </div>
+
+        {/* Asymmetric Modular Exhibition Grid */}
+        <motion.div
+          layout
+          className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-12"
+        >
+          <AnimatePresence mode="popLayout">
+            {filteredConcepts.map((concept, index) => (
+              <motion.div
+                key={concept.id}
+                layout
+                initial={{ opacity: 0, scale: 0.97, y: 14 }}
+                whileInView={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.96 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{
+                  duration: 0.4,
+                  delay: 0.04 + index * 0.05,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                className={
+                  isFiltered
+                    ? filteredConcepts.length === 1
+                      ? "md:col-span-2 lg:col-span-8 lg:col-start-3"
+                      : "lg:col-span-6"
+                    : (GRID_SPAN_CLASSES[index] ?? "lg:col-span-4")
+                }
+              >
+                <WorkCard
+                  concept={concept}
+                  index={index}
+                  isFiltered={isFiltered}
+                />
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        </motion.div>
       </div>
     </section>
   );
