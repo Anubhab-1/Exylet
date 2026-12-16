@@ -14,7 +14,6 @@ export const metadata: Metadata = {
     description:
       "Start a conversation with EXYLET about your website design or development project.",
     url: "/contact",
-    images: [{ url: brandConfig.logo.src, alt: brandConfig.logo.alt }],
   },
 };
 

@@ -16,7 +16,6 @@ export const metadata: Metadata = {
     description:
       "Learn about EXYLET, an independent web design and development studio focused on thoughtful digital experiences.",
     url: "/about",
-    images: [{ url: brandConfig.logo.src, alt: brandConfig.logo.alt }],
   },
 };
 

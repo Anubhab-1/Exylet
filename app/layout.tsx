@@ -34,12 +34,6 @@ export const metadata: Metadata = {
     description: brandConfig.description,
     url: "/",
     siteName: brandConfig.name,
-    images: [
-      {
-        url: brandConfig.logo.src,
-        alt: brandConfig.logo.alt,
-      },
-    ],
   },
 };
 

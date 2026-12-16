@@ -16,7 +16,6 @@ export const metadata: Metadata = {
     description:
       "Explore EXYLET web design, development, e-commerce, landing page, SEO, and website maintenance services.",
     url: "/services",
-    images: [{ url: brandConfig.logo.src, alt: brandConfig.logo.alt }],
   },
 };
 
