@@ -1,10 +1,18 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
-import { Hero3DCanvas } from "@/components/sections/hero-3d-canvas";
 import { heroData } from "@/lib/data/hero";
+
+const Hero3DCanvas = dynamic(
+  () =>
+    import("@/components/sections/hero-3d-canvas").then(
+      (mod) => mod.Hero3DCanvas
+    ),
+  { ssr: false }
+);
 
 const CAPABILITIES = [
   "WEB DESIGN",

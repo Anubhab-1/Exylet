@@ -107,7 +107,10 @@ export function Hero3DCanvas() {
       return;
     }
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const initialWidth = container.clientWidth || window.innerWidth;
+    renderer.setPixelRatio(
+      Math.min(window.devicePixelRatio || 1, initialWidth < 768 ? 1.25 : 1.5)
+    );
     renderer.setClearColor(0x000000, 0);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
@@ -152,26 +155,22 @@ export function Hero3DCanvas() {
     assemblyGroup.rotation.set(0.08, -0.18, 0.04);
     scene.add(assemblyGroup);
 
-    // Materials
-    const obsidianMat = new THREE.MeshPhysicalMaterial({
+    // Materials (MeshStandardMaterial avoids expensive clearcoat shader stalls)
+    const obsidianMat = new THREE.MeshStandardMaterial({
       color: 0x1c1917,
-      roughness: 0.15,
-      metalness: 0.85,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.12,
+      roughness: 0.14,
+      metalness: 0.88,
       transparent: true,
       opacity: 0.94,
     });
-    const amberMat = new THREE.MeshPhysicalMaterial({
+    const amberMat = new THREE.MeshStandardMaterial({
       color: 0xe9a15f,
       emissive: 0x8a4b18,
-      emissiveIntensity: 0.36,
+      emissiveIntensity: 0.4,
       roughness: 0.18,
-      metalness: 0.55,
-      clearcoat: 0.9,
-      clearcoatRoughness: 0.14,
+      metalness: 0.6,
       transparent: true,
-      opacity: 0.88,
+      opacity: 0.9,
     });
     const filamentMat = new THREE.MeshStandardMaterial({
       color: 0xd73525,
@@ -185,7 +184,7 @@ export function Hero3DCanvas() {
     const ribbonMeshes: THREE.Mesh[] = [];
     for (const spec of RIBBON_SPECS) {
       const curve = createRibbonCurve(spec);
-      const geom = new THREE.TubeGeometry(curve, 110, spec.radius, 20, false);
+      const geom = new THREE.TubeGeometry(curve, 72, spec.radius, 14, false);
       geometries.push(geom);
 
       const mat =
@@ -341,11 +340,30 @@ export function Hero3DCanvas() {
     const resizeObserver = new ResizeObserver(handleResize);
     resizeObserver.observe(container);
 
-    // Animation loop (or single static frame when reduced-motion is enabled)
+    // Animation loop (pauses when off-screen or tab is hidden, or single frame for reduced-motion)
     let rafId = 0;
+    let isInViewport = true;
+    let isPageVisible = !document.hidden;
     const startTime = performance.now();
 
+    function stopLoop() {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    }
+
+    function startLoop() {
+      if (!prefersReducedMotion && isInViewport && isPageVisible && !rafId) {
+        rafId = window.requestAnimationFrame(renderFrame);
+      }
+    }
+
     function renderFrame() {
+      if (!isInViewport || !isPageVisible) {
+        rafId = 0;
+        return;
+      }
       const elapsed = (performance.now() - startTime) * 0.001;
 
       if (!isFinePointer) {
@@ -380,19 +398,46 @@ export function Hero3DCanvas() {
       coreRedLight.position.y = 0.1 + currentY * 0.9;
 
       renderer.render(scene, camera);
-      rafId = window.requestAnimationFrame(renderFrame);
+      if (isInViewport && isPageVisible && !prefersReducedMotion) {
+        rafId = window.requestAnimationFrame(renderFrame);
+      } else {
+        rafId = 0;
+      }
     }
+
+    const visibilityObserver = new IntersectionObserver(
+      ([entry]) => {
+        isInViewport = entry ? entry.isIntersecting : true;
+        if (isInViewport) {
+          startLoop();
+        } else {
+          stopLoop();
+        }
+      },
+      { threshold: 0.01 }
+    );
+    visibilityObserver.observe(container);
+
+    function handleVisibilityChange() {
+      isPageVisible = !document.hidden;
+      if (isPageVisible) {
+        startLoop();
+      } else {
+        stopLoop();
+      }
+    }
+    document.addEventListener("visibilitychange", handleVisibilityChange);
 
     if (prefersReducedMotion) {
       renderer.render(scene, camera);
     } else {
-      rafId = window.requestAnimationFrame(renderFrame);
+      startLoop();
     }
 
     return () => {
-      if (rafId) {
-        window.cancelAnimationFrame(rafId);
-      }
+      stopLoop();
+      visibilityObserver.disconnect();
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
       resizeObserver.disconnect();
       window.removeEventListener("pointermove", handlePointerMove);
 
