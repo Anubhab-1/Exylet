@@ -3,6 +3,11 @@
 import { useRef } from "react";
 import { motion, useScroll, useSpring } from "framer-motion";
 import { whyChooseData } from "@/lib/data/why-choose";
+import {
+  useCenterActiveIndex,
+  useIsTouchOrMobile,
+} from "@/lib/hooks/use-mobile-scroll-active";
+import { cn } from "@/lib/utils/cn";
 
 /**
  * Warm Ivory (#FAF7F1) Why Choose EXYLET section with scroll-linked progress rail
@@ -10,6 +15,9 @@ import { whyChooseData } from "@/lib/data/why-choose";
  */
 export function WhyChooseSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
+  const isTouchOrMobile = useIsTouchOrMobile();
+  const { setItemRef, activeIndex: scrollActiveIndex } =
+    useCenterActiveIndex(isTouchOrMobile);
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ["start center", "end center"],
@@ -95,61 +103,88 @@ export function WhyChooseSection() {
           {/* Right 2x2 Architectural Blueprint Matrix */}
           <div className="lg:col-span-7">
             <div className="grid grid-cols-1 border-t-[1.5px] border-l-[1.5px] border-charcoal sm:grid-cols-2">
-              {whyChooseData.items.map((item, index) => (
-                <motion.article
-                  key={item.number}
-                  initial={{ opacity: 0, y: 12 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{
-                    duration: 0.45,
-                    delay: 0.05 + index * 0.06,
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
-                  className="group relative border-r-[1.5px] border-b-[1.5px] border-charcoal bg-ivory p-7 transition-colors duration-200 sm:p-8 md:hover:bg-beige/80"
-                >
-                  {/* Animated Corner Crosshairs on Hover */}
-                  <svg
-                    aria-hidden="true"
-                    className="pointer-events-none absolute top-2.5 right-2.5 h-3 w-3 scale-90 text-brick-red opacity-0 transition-all duration-200 md:group-hover:scale-100 md:group-hover:opacity-100"
-                    viewBox="0 0 12 12"
-                    fill="none"
+              {whyChooseData.items.map((item, index) => {
+                const isMobileActive =
+                  isTouchOrMobile && scrollActiveIndex === index;
+                return (
+                  <motion.article
+                    key={item.number}
+                    ref={setItemRef(index)}
+                    data-scroll-index={index}
+                    initial={{ opacity: 0, y: 12 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{
+                      duration: 0.45,
+                      delay: 0.05 + index * 0.06,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    className={cn(
+                      "group relative border-r-[1.5px] border-b-[1.5px] border-charcoal p-7 transition-colors duration-300 sm:p-8 md:hover:bg-beige/80",
+                      isMobileActive ? "bg-beige/80" : "bg-ivory"
+                    )}
                   >
-                    <path d="M4 1H11V8" stroke="currentColor" strokeWidth="1.5" />
-                  </svg>
-                  <svg
-                    aria-hidden="true"
-                    className="pointer-events-none absolute bottom-2.5 left-2.5 h-3 w-3 scale-90 text-brick-red opacity-0 transition-all duration-200 md:group-hover:scale-100 md:group-hover:opacity-100"
-                    viewBox="0 0 12 12"
-                    fill="none"
-                  >
-                    <path d="M1 4V11H8" stroke="currentColor" strokeWidth="1.5" />
-                  </svg>
+                    {/* Animated Corner Crosshairs on Hover or Mobile Scroll Focus */}
+                    <svg
+                      aria-hidden="true"
+                      className={cn(
+                        "pointer-events-none absolute top-2.5 right-2.5 h-3 w-3 text-brick-red transition-all duration-200 md:group-hover:scale-100 md:group-hover:opacity-100",
+                        isMobileActive
+                          ? "scale-100 opacity-100"
+                          : "scale-90 opacity-0"
+                      )}
+                      viewBox="0 0 12 12"
+                      fill="none"
+                    >
+                      <path d="M4 1H11V8" stroke="currentColor" strokeWidth="1.5" />
+                    </svg>
+                    <svg
+                      aria-hidden="true"
+                      className={cn(
+                        "pointer-events-none absolute bottom-2.5 left-2.5 h-3 w-3 text-brick-red transition-all duration-200 md:group-hover:scale-100 md:group-hover:opacity-100",
+                        isMobileActive
+                          ? "scale-100 opacity-100"
+                          : "scale-90 opacity-0"
+                      )}
+                      viewBox="0 0 12 12"
+                      fill="none"
+                    >
+                      <path d="M1 4V11H8" stroke="currentColor" strokeWidth="1.5" />
+                    </svg>
 
-                  {/* Left Brick Red accent bar on hover */}
-                  <span
-                    aria-hidden="true"
-                    className="absolute top-0 bottom-0 left-0 w-1 origin-top scale-y-0 bg-brick-red transition-transform duration-200 md:group-hover:scale-y-100"
-                  />
-
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-bold tabular-nums tracking-[0.2em] text-brick-red">
-                      {item.number}
-                    </span>
+                    {/* Left Brick Red accent bar on hover or mobile scroll focus */}
                     <span
                       aria-hidden="true"
-                      className="exylet-shear inline-block h-2.5 w-2 bg-brick-red opacity-40 transition-all duration-200 md:group-hover:scale-110 md:group-hover:opacity-100"
+                      className={cn(
+                        "absolute top-0 bottom-0 left-0 w-1 origin-top bg-brick-red transition-transform duration-200 md:group-hover:scale-y-100",
+                        isMobileActive ? "scale-y-100" : "scale-y-0"
+                      )}
                     />
-                  </div>
 
-                  <h3 className="mt-5 font-heading text-xl font-bold text-charcoal sm:text-2xl">
-                    {item.title}
-                  </h3>
-                  <p className="mt-2.5 text-sm leading-relaxed text-charcoal/75 sm:text-base">
-                    {item.description}
-                  </p>
-                </motion.article>
-              ))}
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-xs font-bold tabular-nums tracking-[0.2em] text-brick-red">
+                        {item.number}
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          "exylet-shear inline-block h-2.5 w-2 bg-brick-red transition-all duration-200 md:group-hover:scale-110 md:group-hover:opacity-100",
+                          isMobileActive
+                            ? "scale-110 opacity-100"
+                            : "opacity-40"
+                        )}
+                      />
+                    </div>
+
+                    <h3 className="mt-5 font-heading text-xl font-bold text-charcoal sm:text-2xl">
+                      {item.title}
+                    </h3>
+                    <p className="mt-2.5 text-sm leading-relaxed text-charcoal/75 sm:text-base">
+                      {item.description}
+                    </p>
+                  </motion.article>
+                );
+              })}
             </div>
           </div>
         </div>

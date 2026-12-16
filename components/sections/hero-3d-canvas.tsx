@@ -348,6 +348,11 @@ export function Hero3DCanvas() {
     function renderFrame() {
       const elapsed = (performance.now() - startTime) * 0.001;
 
+      if (!isFinePointer) {
+        targetX = Math.sin(elapsed * 0.45) * 0.7;
+        targetY = Math.cos(elapsed * 0.35) * 0.45;
+      }
+
       currentX += (targetX - currentX) * 0.045;
       currentY += (targetY - currentY) * 0.045;
 

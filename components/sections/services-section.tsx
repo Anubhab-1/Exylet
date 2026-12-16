@@ -5,6 +5,10 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { servicesData } from "@/lib/data/services";
+import {
+  useCenterActiveIndex,
+  useIsTouchOrMobile,
+} from "@/lib/hooks/use-mobile-scroll-active";
 import { cn } from "@/lib/utils/cn";
 
 /**
@@ -12,6 +16,9 @@ import { cn } from "@/lib/utils/cn";
  */
 export function ServicesSection() {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const isTouchOrMobile = useIsTouchOrMobile();
+  const { setItemRef, activeIndex: scrollActiveIndex } =
+    useCenterActiveIndex(isTouchOrMobile);
 
   return (
     <section
@@ -90,10 +97,13 @@ export function ServicesSection() {
           className="mt-14 border-t-[1.5px] border-charcoal sm:mt-16"
         >
           {servicesData.items.map((service, index) => {
-            const isActive = hoveredIndex === index;
+            const isActive =
+              (isTouchOrMobile ? scrollActiveIndex : hoveredIndex) === index;
             return (
               <motion.div
                 key={service.number}
+                ref={setItemRef(index)}
+                data-scroll-index={index}
                 initial={{ opacity: 0, y: 14 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.2 }}
@@ -102,11 +112,14 @@ export function ServicesSection() {
                   delay: 0.04 + index * 0.06,
                   ease: [0.22, 1, 0.36, 1],
                 }}
+                whileTap={{ scale: 0.99 }}
                 className="relative"
               >
                 <Link
                   href="/contact"
-                  onMouseEnter={() => setHoveredIndex(index)}
+                  onMouseEnter={() => {
+                    if (!isTouchOrMobile) setHoveredIndex(index);
+                  }}
                   onFocus={() => setHoveredIndex(index)}
                   onBlur={() => setHoveredIndex(null)}
                   className="group relative block overflow-hidden border-b-[1.5px] border-charcoal/20 px-3 py-7 transition-colors duration-200 focus-visible:outline-none md:px-5 md:py-8"
@@ -121,7 +134,7 @@ export function ServicesSection() {
                         stiffness: 380,
                         damping: 32,
                       }}
-                      className="absolute inset-0 -z-0 hidden bg-charcoal md:block"
+                      className="absolute inset-0 -z-0 bg-charcoal"
                     />
                   ) : null}
 
@@ -130,7 +143,7 @@ export function ServicesSection() {
                     aria-hidden="true"
                     className={cn(
                       "exylet-shear absolute top-6 bottom-6 left-0 z-10 w-2 bg-brick-red transition-transform duration-200",
-                      isActive ? "md:translate-x-0" : "-translate-x-full"
+                      isActive ? "translate-x-0" : "-translate-x-full"
                     )}
                   />
 
@@ -139,15 +152,18 @@ export function ServicesSection() {
                       <span
                         className={cn(
                           "font-mono text-2xl font-bold tabular-nums tracking-tight transition-colors duration-200 md:text-3xl",
-                          isActive
-                            ? "text-brick-red md:text-exylet-orange"
-                            : "text-charcoal/40"
+                          isActive ? "text-exylet-orange" : "text-charcoal/40"
                         )}
                       >
                         {service.number}
                       </span>
                       <ArrowUpRight
-                        className="h-4 w-4 text-charcoal/50 md:hidden"
+                        className={cn(
+                          "h-4 w-4 transition-all duration-200 md:hidden",
+                          isActive
+                            ? "translate-x-0.5 -translate-y-0.5 text-exylet-orange"
+                            : "text-charcoal/50"
+                        )}
                         aria-hidden="true"
                       />
                     </div>
@@ -156,9 +172,7 @@ export function ServicesSection() {
                       <h3
                         className={cn(
                           "font-heading text-xl font-bold transition-all duration-200 sm:text-2xl",
-                          isActive
-                            ? "md:translate-x-1 md:text-ivory"
-                            : "text-charcoal"
+                          isActive ? "translate-x-1 text-ivory" : "text-charcoal"
                         )}
                       >
                         {service.title}
@@ -169,7 +183,7 @@ export function ServicesSection() {
                       <p
                         className={cn(
                           "text-sm leading-relaxed transition-colors duration-200 sm:text-base",
-                          isActive ? "md:text-ivory/80" : "text-charcoal/75"
+                          isActive ? "text-ivory/80" : "text-charcoal/75"
                         )}
                       >
                         {service.description}

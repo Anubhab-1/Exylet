@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, type MouseEvent } from "react";
+import { useRef, useState, type MouseEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { motion, useInView } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import type { WorkConcept } from "@/lib/data/work";
+import { useIsTouchOrMobile } from "@/lib/hooks/use-mobile-scroll-active";
 import { cn } from "@/lib/utils/cn";
 
 interface WorkCardProps {
@@ -22,6 +23,13 @@ export function WorkCard({
   index,
   isFiltered = false,
 }: WorkCardProps) {
+  const cardRef = useRef<HTMLDivElement>(null);
+  const isTouchOrMobile = useIsTouchOrMobile();
+  const isInMobileCenter = useInView(cardRef, {
+    margin: "-30% 0px -30% 0px",
+  });
+  const isMobileActive = isTouchOrMobile && isInMobileCenter;
+
   const [spotlight, setSpotlight] = useState<{ x: number; y: number } | null>(
     null
   );
@@ -56,7 +64,9 @@ export function WorkCard({
 
   return (
     <motion.div
+      ref={cardRef}
       whileHover={{ y: -5 }}
+      whileTap={{ scale: 0.985 }}
       transition={{ type: "spring", stiffness: 320, damping: 26 }}
       className="h-full"
     >
@@ -64,7 +74,10 @@ export function WorkCard({
         href={concept.href}
         onMouseMove={handleMouseMove}
         onMouseLeave={() => setSpotlight(null)}
-        className="group relative flex h-full flex-col overflow-hidden rounded-xl border-[1.5px] border-ivory/15 bg-[#1E1D1A] transition-colors duration-200 hover:border-exylet-orange focus-visible:border-exylet-orange focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-exylet-orange focus-visible:ring-offset-2 focus-visible:ring-offset-charcoal"
+        className={cn(
+          "group relative flex h-full flex-col overflow-hidden rounded-xl border-[1.5px] bg-[#1E1D1A] transition-colors duration-300 hover:border-exylet-orange focus-visible:border-exylet-orange focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-exylet-orange focus-visible:ring-offset-2 focus-visible:ring-offset-charcoal",
+          isMobileActive ? "border-exylet-orange" : "border-ivory/15"
+        )}
       >
         {/* Subtle cursor-following warm amber sheen */}
         {spotlight ? (
@@ -89,11 +102,19 @@ export function WorkCard({
           <span className="flex shrink-0 items-center gap-2">
             <span
               aria-hidden="true"
-              className="exylet-shear inline-block h-2.5 w-2 bg-brick-red opacity-45 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100"
+              className={cn(
+                "exylet-shear inline-block h-2.5 w-2 bg-brick-red transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100",
+                isMobileActive ? "opacity-100" : "opacity-45"
+              )}
             />
             <ArrowUpRight
               aria-hidden="true"
-              className="h-3.5 w-3.5 text-ivory/50 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-exylet-orange group-focus-visible:translate-x-0.5 group-focus-visible:-translate-y-0.5 group-focus-visible:text-exylet-orange"
+              className={cn(
+                "h-3.5 w-3.5 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-exylet-orange group-focus-visible:translate-x-0.5 group-focus-visible:-translate-y-0.5 group-focus-visible:text-exylet-orange",
+                isMobileActive
+                  ? "translate-x-0.5 -translate-y-0.5 text-exylet-orange"
+                  : "text-ivory/50"
+              )}
             />
           </span>
         </div>
@@ -110,17 +131,23 @@ export function WorkCard({
             alt={concept.imageAlt}
             fill
             sizes={imageSizes}
-            className="object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04] group-focus-visible:scale-[1.04]"
+            className={cn(
+              "object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04] group-focus-visible:scale-[1.04]",
+              isMobileActive && "scale-[1.03]"
+            )}
           />
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1E1D1A]/80 via-transparent to-transparent"
           />
 
-          {/* Kinetic Floating Pill on Hover / Focus */}
+          {/* Kinetic Floating Pill (visible on mobile, hover/focus reveal on desktop) */}
           <span
             aria-hidden="true"
-            className="absolute right-3.5 bottom-3.5 inline-flex translate-y-2 items-center gap-1.5 rounded-full bg-exylet-orange px-3.5 py-1.5 text-[11px] font-bold text-charcoal opacity-0 shadow-lg transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100"
+            className={cn(
+              "absolute right-3.5 bottom-3.5 inline-flex items-center gap-1.5 rounded-full bg-exylet-orange px-3.5 py-1.5 text-[11px] font-bold text-charcoal shadow-lg transition-all duration-200 md:translate-y-2 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100 md:group-focus-visible:translate-y-0 md:group-focus-visible:opacity-100",
+              isMobileActive ? "translate-y-0 opacity-100" : "translate-y-0 opacity-95"
+            )}
           >
             <span>Explore Live Concept</span>
             <ArrowUpRight className="h-3.5 w-3.5" />
@@ -130,7 +157,12 @@ export function WorkCard({
         {/* Bottom Editorial Footer */}
         <div className="relative z-10 flex flex-1 flex-col justify-between p-5 sm:p-6">
           <div>
-            <h3 className="font-heading text-xl font-bold tracking-tight text-ivory transition-colors duration-200 group-hover:text-exylet-orange lg:text-2xl">
+            <h3
+              className={cn(
+                "font-heading text-xl font-bold tracking-tight transition-colors duration-200 group-hover:text-exylet-orange lg:text-2xl",
+                isMobileActive ? "text-exylet-orange" : "text-ivory"
+              )}
+            >
               {concept.brand}
             </h3>
             <p className="mt-2 text-sm leading-relaxed text-ivory/70">

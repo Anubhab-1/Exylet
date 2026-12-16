@@ -3,6 +3,10 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { processData } from "@/lib/data/process";
+import {
+  useCenterActiveIndex,
+  useIsTouchOrMobile,
+} from "@/lib/hooks/use-mobile-scroll-active";
 import { cn } from "@/lib/utils/cn";
 
 /**
@@ -11,6 +15,9 @@ import { cn } from "@/lib/utils/cn";
  */
 export function ProcessSection() {
   const [activeStep, setActiveStep] = useState(0);
+  const isTouchOrMobile = useIsTouchOrMobile();
+  const { setItemRef, activeIndex: scrollActiveIndex } =
+    useCenterActiveIndex(isTouchOrMobile);
   const progressFraction = (activeStep + 1) / processData.steps.length;
 
   return (
@@ -166,33 +173,52 @@ export function ProcessSection() {
         {/* Tablet & Mobile Vertical Spine Timeline */}
         <div className="relative mt-12 ml-5 border-l-[1.5px] border-charcoal/30 pl-8 lg:hidden">
           <div className="flex flex-col gap-9">
-            {processData.steps.map((step, index) => (
-              <motion.article
-                key={step.number}
-                initial={{ opacity: 0, y: 12 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{
-                  duration: 0.45,
-                  delay: 0.05 + index * 0.07,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-                className="relative border-b border-charcoal/15 pb-6 last:border-b-0 last:pb-0"
-              >
-                <div
-                  aria-hidden="true"
-                  className="absolute -left-[53px] top-0 flex h-10 w-10 items-center justify-center border-[1.5px] border-charcoal bg-charcoal font-mono text-xs font-bold tabular-nums text-ivory"
+            {processData.steps.map((step, index) => {
+              const isMobileActive =
+                isTouchOrMobile && scrollActiveIndex === index;
+              return (
+                <motion.article
+                  key={step.number}
+                  ref={setItemRef(index)}
+                  data-scroll-index={index}
+                  initial={{ opacity: 0, y: 12 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{
+                    duration: 0.45,
+                    delay: 0.05 + index * 0.07,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  className={cn(
+                    "relative border-b pb-6 transition-colors duration-300 last:border-b-0 last:pb-0",
+                    isMobileActive ? "border-brick-red" : "border-charcoal/15"
+                  )}
                 >
-                  {step.number}
-                </div>
-                <h3 className="font-heading text-lg font-bold tracking-wider text-charcoal">
-                  {step.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-charcoal/75 sm:text-base">
-                  {step.description}
-                </p>
-              </motion.article>
-            ))}
+                  <div
+                    aria-hidden="true"
+                    className={cn(
+                      "absolute -left-[53px] top-0 flex h-10 w-10 items-center justify-center border-[1.5px] font-mono text-xs font-bold tabular-nums transition-colors duration-300",
+                      isMobileActive
+                        ? "border-charcoal bg-exylet-orange text-charcoal ring-2 ring-brick-red ring-offset-2 ring-offset-beige"
+                        : "border-charcoal bg-charcoal text-ivory"
+                    )}
+                  >
+                    {step.number}
+                  </div>
+                  <h3
+                    className={cn(
+                      "font-heading text-lg font-bold tracking-wider transition-colors duration-300",
+                      isMobileActive ? "text-brick-red" : "text-charcoal"
+                    )}
+                  >
+                    {step.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-charcoal/75 sm:text-base">
+                    {step.description}
+                  </p>
+                </motion.article>
+              );
+            })}
           </div>
         </div>
       </div>

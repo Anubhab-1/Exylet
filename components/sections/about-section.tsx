@@ -3,6 +3,11 @@
 import { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { aboutData } from "@/lib/data/about";
+import {
+  useCenterActiveIndex,
+  useIsTouchOrMobile,
+} from "@/lib/hooks/use-mobile-scroll-active";
+import { cn } from "@/lib/utils/cn";
 
 /**
  * Stark Warm Ivory (#FAF7F1) About section with scroll-linked slat motion
@@ -10,6 +15,9 @@ import { aboutData } from "@/lib/data/about";
  */
 export function AboutSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
+  const isTouchOrMobile = useIsTouchOrMobile();
+  const { setItemRef, activeIndex: scrollActiveIndex } =
+    useCenterActiveIndex(isTouchOrMobile);
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ["start end", "end start"],
@@ -196,43 +204,65 @@ export function AboutSection() {
           </div>
 
           <div className="grid grid-cols-1 divide-y-[1.5px] divide-charcoal border-y-[1.5px] border-charcoal md:grid-cols-3 md:divide-x-[1.5px] md:divide-y-0">
-            {aboutData.values.map((value, index) => (
-              <motion.article
-                key={value.title}
-                initial={{ opacity: 0, y: 14 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{
-                  duration: 0.45,
-                  delay: 0.06 + index * 0.08,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-                whileHover={{ backgroundColor: "rgba(238, 232, 220, 0.7)" }}
-                className="group relative overflow-hidden p-6 transition-colors duration-200 sm:p-8"
-              >
-                {/* Animated top sweep line on hover */}
-                <span
-                  aria-hidden="true"
-                  className="absolute top-0 right-0 left-0 h-[3px] origin-left scale-x-0 bg-brick-red transition-transform duration-300 md:group-hover:scale-x-100"
-                />
-
-                <div className="flex items-center justify-between">
-                  <span className="font-heading text-3xl font-extrabold tabular-nums tracking-tight text-charcoal/30 transition-colors duration-200 group-hover:text-brick-red sm:text-4xl">
-                    {value.number}
-                  </span>
+            {aboutData.values.map((value, index) => {
+              const isMobileActive =
+                isTouchOrMobile && scrollActiveIndex === index;
+              return (
+                <motion.article
+                  key={value.title}
+                  ref={setItemRef(index)}
+                  data-scroll-index={index}
+                  initial={{ opacity: 0, y: 14 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{
+                    duration: 0.45,
+                    delay: 0.06 + index * 0.08,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  whileHover={{ backgroundColor: "rgba(238, 232, 220, 0.7)" }}
+                  className={cn(
+                    "group relative overflow-hidden p-6 transition-colors duration-300 sm:p-8",
+                    isMobileActive && "bg-beige/70"
+                  )}
+                >
+                  {/* Animated top sweep line on hover or mobile scroll focus */}
                   <span
                     aria-hidden="true"
-                    className="exylet-shear inline-block h-3 w-2.5 bg-brick-red opacity-45 transition-all duration-200 group-hover:scale-110 group-hover:opacity-100"
+                    className={cn(
+                      "absolute top-0 right-0 left-0 h-[3px] origin-left bg-brick-red transition-transform duration-300 md:group-hover:scale-x-100",
+                      isMobileActive ? "scale-x-100" : "scale-x-0"
+                    )}
                   />
-                </div>
-                <h4 className="mt-5 font-heading text-xl font-bold text-charcoal sm:text-2xl">
-                  {value.title}
-                </h4>
-                <p className="mt-2.5 text-sm leading-relaxed text-charcoal/75 sm:text-base">
-                  {value.description}
-                </p>
-              </motion.article>
-            ))}
+
+                  <div className="flex items-center justify-between">
+                    <span
+                      className={cn(
+                        "font-heading text-3xl font-extrabold tabular-nums tracking-tight transition-colors duration-200 group-hover:text-brick-red sm:text-4xl",
+                        isMobileActive ? "text-brick-red" : "text-charcoal/30"
+                      )}
+                    >
+                      {value.number}
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        "exylet-shear inline-block h-3 w-2.5 bg-brick-red transition-all duration-200 group-hover:scale-110 group-hover:opacity-100",
+                        isMobileActive
+                          ? "scale-110 opacity-100"
+                          : "opacity-45"
+                      )}
+                    />
+                  </div>
+                  <h4 className="mt-5 font-heading text-xl font-bold text-charcoal sm:text-2xl">
+                    {value.title}
+                  </h4>
+                  <p className="mt-2.5 text-sm leading-relaxed text-charcoal/75 sm:text-base">
+                    {value.description}
+                  </p>
+                </motion.article>
+              );
+            })}
           </div>
         </div>
       </div>
