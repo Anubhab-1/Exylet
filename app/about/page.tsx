@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
-import { RoutePlaceholder } from "@/components/ui/route-placeholder";
+import { PageBanner } from "@/components/layout/page-banner";
+import { AboutSection } from "@/components/sections/about-section";
+import { CommitmentSection } from "@/components/sections/commitment-section";
+import { ContactSection } from "@/components/sections/contact-section";
+import { WhyChooseSection } from "@/components/sections/why-choose-section";
 import { brandConfig } from "@/lib/config/brand";
 
 export const metadata: Metadata = {
@@ -17,5 +21,18 @@ export const metadata: Metadata = {
 };
 
 export default function AboutPage() {
-  return <RoutePlaceholder title="About" routePath="/about" />;
+  return (
+    <main className="flex-1">
+      <PageBanner
+        breadcrumbLabel="About"
+        eyebrow="STUDIO MANIFESTO"
+        title="About EXYLET."
+        description="An independent web design and development studio helping businesses build a stronger, more intentional presence online."
+      />
+      <AboutSection />
+      <WhyChooseSection />
+      <CommitmentSection />
+      <ContactSection />
+    </main>
+  );
 }
