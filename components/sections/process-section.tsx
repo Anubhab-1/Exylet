@@ -150,6 +150,7 @@ export function ProcessSection() {
 
                   <div>
                     <span
+                      aria-hidden="true"
                       className={cn(
                         "font-heading text-4xl font-extrabold tabular-nums tracking-tight transition-colors duration-200",
                         isSelected ? "text-brick-red" : "text-charcoal/15"

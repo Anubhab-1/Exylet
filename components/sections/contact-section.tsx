@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { Suspense, useEffect, useState, type FormEvent } from "react";
+import { useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { ArrowUpRight, CheckCircle2, Mail, MessageCircle } from "lucide-react";
 import { brandConfig } from "@/lib/config/brand";
@@ -28,6 +29,27 @@ const INITIAL_VALUES: ProjectInquiryPayload = {
   website: "",
 };
 
+const VALID_CATEGORY_VALUES = new Set<string>(
+  contactData.categories.map((item) => item.value)
+);
+
+function CategoryPrefillSync({
+  onSelectCategory,
+}: {
+  readonly onSelectCategory: (category: string) => void;
+}) {
+  const searchParams = useSearchParams();
+  const categoryParam = searchParams.get("category")?.trim() ?? "";
+
+  useEffect(() => {
+    if (categoryParam && VALID_CATEGORY_VALUES.has(categoryParam)) {
+      onSelectCategory(categoryParam);
+    }
+  }, [categoryParam, onSelectCategory]);
+
+  return null;
+}
+
 /**
  * Deep Charcoal (#292723) Contact / Start a Project section with live brief completion meter.
  */
@@ -54,6 +76,20 @@ export function ContactSection() {
     if (result) {
       setResult(null);
     }
+  }
+
+  function handleBlur(field: InquiryField) {
+    const fieldErrors = validateInquiryPayload(values);
+    setErrors((prev) => ({ ...prev, [field]: fieldErrors[field] }));
+  }
+
+  function handleSelectPrefill(category: string) {
+    setValues((prev) =>
+      prev.category === category ? prev : { ...prev, category }
+    );
+    setErrors((prev) =>
+      prev.category ? { ...prev, category: undefined } : prev
+    );
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -227,6 +263,35 @@ export function ContactSection() {
                     )}
                   </div>
                 ))}
+
+              <div className="py-4">
+                <p className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-exylet-orange">
+                  HELPFUL TO SHARE
+                </p>
+                <ul className="mt-2.5 space-y-2 text-sm text-ivory/80">
+                  <li className="flex items-center gap-2.5">
+                    <span
+                      aria-hidden="true"
+                      className="exylet-shear inline-block h-2 w-1.5 shrink-0 bg-brick-red"
+                    />
+                    <span>Goals &amp; target audience</span>
+                  </li>
+                  <li className="flex items-center gap-2.5">
+                    <span
+                      aria-hidden="true"
+                      className="exylet-shear inline-block h-2 w-1.5 shrink-0 bg-brick-red"
+                    />
+                    <span>Rough timeline or launch window</span>
+                  </li>
+                  <li className="flex items-center gap-2.5">
+                    <span
+                      aria-hidden="true"
+                      className="exylet-shear inline-block h-2 w-1.5 shrink-0 bg-brick-red"
+                    />
+                    <span>1–2 websites whose style you like</span>
+                  </li>
+                </ul>
+              </div>
             </motion.div>
           </div>
 
@@ -265,6 +330,10 @@ export function ContactSection() {
                 />
               </div>
 
+              <Suspense fallback={null}>
+                <CategoryPrefillSync onSelectCategory={handleSelectPrefill} />
+              </Suspense>
+
               <form
                 onSubmit={handleSubmit}
                 noValidate
@@ -286,6 +355,7 @@ export function ContactSection() {
                       required
                       value={values.fullName}
                       onChange={(e) => updateField("fullName", e.target.value)}
+                      onBlur={() => handleBlur("fullName")}
                       aria-invalid={Boolean(errors.fullName)}
                       placeholder="Your name"
                       className={cn(
@@ -315,6 +385,7 @@ export function ContactSection() {
                       required
                       value={values.email}
                       onChange={(e) => updateField("email", e.target.value)}
+                      onBlur={() => handleBlur("email")}
                       aria-invalid={Boolean(errors.email)}
                       placeholder="you@company.com"
                       className={cn(
@@ -346,6 +417,7 @@ export function ContactSection() {
                       onChange={(e) =>
                         updateField("businessName", e.target.value)
                       }
+                      onBlur={() => handleBlur("businessName")}
                       aria-invalid={Boolean(errors.businessName)}
                       placeholder="Your business or brand"
                       className={cn(
@@ -373,6 +445,7 @@ export function ContactSection() {
                       required
                       value={values.category}
                       onChange={(e) => updateField("category", e.target.value)}
+                      onBlur={() => handleBlur("category")}
                       aria-invalid={Boolean(errors.category)}
                       className={cn(
                         inputBaseClass,
@@ -414,6 +487,7 @@ export function ContactSection() {
                     required
                     value={values.description}
                     onChange={(e) => updateField("description", e.target.value)}
+                    onBlur={() => handleBlur("description")}
                     aria-invalid={Boolean(errors.description)}
                     placeholder="Share your goals, timeline, or anything else helpful..."
                     className={cn(

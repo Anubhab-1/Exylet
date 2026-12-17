@@ -116,7 +116,7 @@ export function ServicesSection() {
                 className="relative"
               >
                 <Link
-                  href="/contact"
+                  href={`/contact?category=${service.categoryValue}`}
                   onMouseEnter={() => {
                     if (!isTouchOrMobile) setHoveredIndex(index);
                   }}

@@ -198,9 +198,9 @@ export function AboutSection() {
               aria-hidden="true"
               className="exylet-shear inline-block h-2.5 w-2 bg-brick-red"
             />
-            <h3 className="text-xs font-bold uppercase tracking-[0.22em] text-charcoal/80">
+            <p className="text-xs font-bold uppercase tracking-[0.22em] text-charcoal/80">
               {aboutData.valuesLabel}
-            </h3>
+            </p>
           </div>
 
           <div className="grid grid-cols-1 divide-y-[1.5px] divide-charcoal border-y-[1.5px] border-charcoal md:grid-cols-3 md:divide-x-[1.5px] md:divide-y-0">
@@ -254,9 +254,9 @@ export function AboutSection() {
                       )}
                     />
                   </div>
-                  <h4 className="mt-5 font-heading text-xl font-bold text-charcoal sm:text-2xl">
+                  <h3 className="mt-5 font-heading text-xl font-bold text-charcoal sm:text-2xl">
                     {value.title}
-                  </h4>
+                  </h3>
                   <p className="mt-2.5 text-sm leading-relaxed text-charcoal/75 sm:text-base">
                     {value.description}
                   </p>

@@ -171,7 +171,7 @@ export function WorkCard({
           </div>
 
           <div className="mt-5 flex items-center justify-between border-t border-ivory/10 pt-3 font-mono text-[10px] uppercase tracking-[0.16em] text-ivory/50">
-            <span>{concept.href}</span>
+            <span>Interactive Demo</span>
             <span className="text-exylet-orange/85 transition-colors group-hover:text-exylet-orange">
               View Demo
             </span>

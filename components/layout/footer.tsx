@@ -132,6 +132,18 @@ export function Footer() {
               Contact
             </h3>
             <ul className="mt-4 space-y-3 text-sm text-ivory/75">
+              <li>
+                <span className="inline-flex items-center gap-2 font-medium text-ivory/90">
+                  <span
+                    aria-hidden="true"
+                    className="h-2 w-2 rounded-full bg-brick-red"
+                  />
+                  <span>Open for new projects</span>
+                </span>
+                <span className="mt-1 block text-xs text-ivory/55">
+                  Websites, e-commerce &amp; redesigns
+                </span>
+              </li>
               {brandConfig.contact.email ? (
                 <li>
                   <span className="block font-mono text-[10px] uppercase tracking-wider text-ivory/40">
@@ -221,12 +233,12 @@ export function Footer() {
       {/* Monumental EXYLET Wordmark Finale */}
       <div
         aria-hidden="true"
-        className="relative z-10 mx-auto flex w-full max-w-6xl select-none items-end justify-between overflow-hidden px-4 pt-4 sm:px-6"
+        className="relative z-10 mx-auto flex w-full max-w-6xl select-none items-end gap-3 overflow-hidden px-4 pt-6 sm:gap-5 sm:px-6"
       >
-        <p className="font-heading text-[clamp(4.2rem,19vw,13.5rem)] font-extrabold leading-[0.84] tracking-[-0.04em] text-ivory/[0.07]">
+        <p className="font-heading text-[clamp(4rem,18vw,13rem)] font-extrabold leading-[0.84] tracking-[-0.04em] text-ivory/[0.13]">
           {brandConfig.name}
         </p>
-        <span className="exylet-shear mb-3 hidden h-8 w-8 shrink-0 bg-brick-red/75 sm:inline-block lg:mb-5 lg:h-12 lg:w-12" />
+        <span className="exylet-shear mb-2 inline-block h-6 w-5 shrink-0 bg-brick-red sm:mb-3 sm:h-9 sm:w-8 lg:mb-5 lg:h-12 lg:w-10" />
       </div>
     </footer>
   );
